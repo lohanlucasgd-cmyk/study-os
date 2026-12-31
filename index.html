@@ -154,6 +154,19 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
  .tb{display:flex;position:fixed;top:0;left:0;right:0;z-index:6;height:calc(env(safe-area-inset-top,0px) + 44px);padding-top:env(safe-area-inset-top,0px);justify-content:center;align-items:center;background:rgba(18,18,20,.8);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:.5px solid #38383a;opacity:0;pointer-events:none;transition:opacity .2s;margin:0}
  body.scrolled .tb{opacity:1}.tb .bc span,.tb .row{display:none}.tb .bc b{font-size:17px;font-weight:600}
  .sheet>div{border-radius:26px 26px 0 0;animation:sheetup .38s cubic-bezier(.32,.72,0,1)}}
+
+/* Login / cadastro */
+.auth{max-width:460px;margin:0 auto;padding-top:8vh}.auth h1{font-size:40px}.auth .card{margin-top:22px}
+.auth .btn{width:100%;margin-top:16px}.auth .link{background:none;border:0;color:#fff;cursor:pointer;padding:12px;min-height:44px;font-size:15px}
+.auth .err{color:#ff8a8a;margin-top:12px;min-height:20px}.auth .ok{color:#8ee6a8;margin-top:12px}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-38%);background:none;border:0;color:var(--mut);cursor:pointer;min-height:44px;padding:0 10px}
+.subj{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.subj label{margin:0}
+.subj input{position:absolute;opacity:0;width:auto;min-height:0}.subj span{display:inline-block;padding:10px 14px;min-height:44px;border-radius:99px;background:var(--bg2);color:var(--mut);cursor:pointer}
+.subj input:checked+span{background:#fff;color:#000}.subj input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.seg{display:flex;gap:8px;margin-top:6px}.seg label{flex:1;margin:0}.seg input{position:absolute;opacity:0;width:auto;min-height:0}
+.seg span{display:block;text-align:center;padding:12px;min-height:48px;border-radius:12px;background:var(--bg2);color:var(--mut);cursor:pointer}
+.seg input:checked+span{background:#fff;color:#000}.seg input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.customs{margin-top:10px}.customs .row{background:var(--bg2);border-radius:12px;padding:6px 6px 6px 14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -164,11 +177,12 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
 "use strict";
 /* ===== Armazenamento (IndexedDB, um registro com todo o estado) ===== */
 const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open("studyos",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
-async get(){const d=await this.open();return new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get("state");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})},
-async set(s){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(s,"state");t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
+async get(k){const d=await this.open();return new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get(k||"state");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})},
+async set(s,k){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(s,k||"state");t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+async del(k){const d=await this.open();return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=res;t.onerror=res})}};
 const blank=()=>({v:4,user:null,subjects:[],evals:[],tasks:[],events:[],sessions:[],notes:[],q:[],del:[],known:[],seq:0});
 let S=blank(),view={p:"home"},saveErr=false,mem=false;
-const save=(t=true)=>{if(t){touch();syncSoon()}return DB.set(S).then(()=>{saveErr=false}).catch(()=>{if(!saveErr){saveErr=true;alert("Não foi possível salvar neste navegador. Exporte um backup em Ajustes.")}})}
+const save=(t=true)=>{if(t){touch();syncSoon()}return DB.set(S,stateKey()).then(()=>{saveErr=false}).catch(()=>{if(!saveErr){saveErr=true;alert("Não foi possível salvar neste navegador. Exporte um backup em Ajustes.")}})}
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=(s,r=document)=>r.querySelector(s);
@@ -177,12 +191,16 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const dbr=d=>d?d.split("-").reverse().slice(0,2).join("/"):"";
 const subj=id=>S.subjects.find(s=>s.id===id);
 const sname=id=>subj(id)?.name||"Sem matéria";
+const periods=()=>S.user?.periods===4?4:3;
+const periodName=()=>periods()===4?"bimestre":"trimestre";
+const periodList=()=>Array.from({length:periods()},(_,i)=>i+1);
+const periodLabel=q=>q+"º "+periodName();
 
 /* ===== Cálculos ===== */
 function qAvg(sid,q){const l=S.evals.filter(e=>e.sid===sid&&e.q===q&&e.score!=null&&e.max>0);
  if(S.user.countPending){const all=S.evals.filter(e=>e.sid===sid&&e.q===q&&e.max>0);const W=all.reduce((a,e)=>a+e.w,0);return W?all.reduce((a,e)=>a+(e.score??0)/e.max*10*e.w,0)/W:null}
  const W=l.reduce((a,e)=>a+e.w,0);return W?l.reduce((a,e)=>a+e.score/e.max*10*e.w,0)/W:null}
-function yAvg(sid){const u=S.user,v=[1,2,3].map(q=>qAvg(sid,q)),w=u.formula==="weighted"?u.tw:[1,1,1];let a=0,b=0;v.forEach((x,i)=>{if(x!=null){a+=x*w[i];b+=w[i]}});return b?a/b:null}
+function yAvg(sid){const u=S.user,v=periodList().map(q=>qAvg(sid,q)),w=u.formula==="weighted"&&Array.isArray(u.tw)&&u.tw.length===periods()?u.tw:periodList().map(()=>1);let a=0,b=0;v.forEach((x,i)=>{if(x!=null){a+=x*w[i];b+=w[i]}});return b?a/b:null}
 function gAvg(q){const v=S.subjects.map(s=>q?qAvg(s.id,q):yAvg(s.id)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 function needed(sid,q,target,wNew){const l=S.evals.filter(e=>e.sid===sid&&e.q===q&&e.score!=null&&e.max>0);const Wd=l.reduce((a,e)=>a+e.w,0),sd=l.reduce((a,e)=>a+e.score/e.max*10*e.w,0);return (target*(Wd+wNew)-sd)/wNew}
 const overdue=t=>t.status!=="done"&&t.due&&t.due<today();
@@ -216,16 +234,20 @@ function commit(){save();render()}
 
 /* ===== Formulários do domínio ===== */
 const num=v=>v===""||v==null?null:Number(String(v).replace(",","."));
-function setup(first){const u=S.user||{name:"",school:"",year:"",min:6,formula:"simple",tw:[1,1,1],countPending:false};
- form(first?"Bem-vindo ao STUDY OS":"Perfil e médias",[
+function setup(first){const u=S.user||{name:"",school:"",year:"",min:6,formula:"simple",tw:[1,1,1],countPending:false,periods:3};
+ form(first?"Complete seu perfil":"Perfil e médias",[
  {k:"name",l:"Seu nome",v:u.name},{k:"school",l:"Escola",v:u.school},{k:"year",l:"Ano escolar",v:u.year,ph:"1º ano do ensino médio"},
+ {k:"periods",l:"Período letivo da sua escola",t:"select",o:[[3,"Trimestre (3 períodos)"],[4,"Bimestre (4 períodos)"]],v:u.periods||3},
  {k:"min",l:"Média mínima para aprovar",t:"number",step:"0.1",v:u.min},
- {k:"formula",l:"Média anual",t:"select",o:[["simple","Média simples dos trimestres"],["weighted","Média ponderada dos trimestres"]],v:u.formula},
- {k:"tw",l:"Pesos dos trimestres (se ponderada)",v:u.tw.join(", "),ph:"1, 1, 2"},
+ {k:"formula",l:"Média anual",t:"select",o:[["simple","Média simples dos períodos"],["weighted","Média ponderada dos períodos"]],v:u.formula},
+ {k:"tw",l:"Pesos dos períodos (se ponderada)",v:(u.tw||[]).join(", "),ph:"1, 1, 2"},
  {k:"cp",l:"Avaliação sem nota",t:"select",o:[["n","Ignorar no cálculo (pendente)"],["y","Contar como zero"]],v:u.countPending?"y":"n"}],
  o=>{if(!o.name)return"Informe seu nome.";const m=num(o.min);if(m==null||m<0||m>10)return"A média mínima deve estar entre 0 e 10.";
-  const tw=o.tw.split(/[,;\s]+/).map(Number);if(tw.length!==3||tw.some(x=>!(x>0)))return"Informe três pesos positivos, como 1, 1, 2.";
-  S.user={name:o.name,school:o.school,year:o.year,min:m,formula:o.formula,tw,countPending:o.cp==="y"}})}
+  const per=+o.periods;let tw=o.tw.split(/[,;\s]+/).filter(Boolean).map(Number);
+  if(o.formula==="weighted"&&(tw.length!==per||tw.some(x=>!(x>0))))return"Informe "+per+" pesos positivos, um para cada período.";
+  if(tw.length!==per)tw=Array.from({length:per},()=>1);
+  if(per<periods()&&S.evals.some(e=>e.q>per)&&!confirm("Você tem notas em períodos que vão deixar de aparecer. Elas não serão apagadas, mas ficarão fora das médias. Continuar?"))return"Troca cancelada. Suas notas continuam como estão.";
+  S.user={...S.user,name:o.name,school:o.school,year:o.year,min:m,formula:o.formula,tw,countPending:o.cp==="y",periods:per,vq:Math.min(S.user?.vq||1,per)}})}
 function subjectForm(id){const s=subj(id)||{};form(id?"Editar matéria":"Nova matéria",[{k:"name",l:"Nome",v:s.name},{k:"teacher",l:"Professor",v:s.teacher}],o=>{if(!o.name)return"Informe o nome da matéria.";if(id)Object.assign(s,o);else S.subjects.push({id:uid(),...o})})}
 function evalForm(sid,q,id){const e=S.evals.find(x=>x.id===id)||{type:"Prova",date:today()};
  form(id?"Editar nota":"Nova nota",[{k:"name",l:"Nome (ex.: Prova 1)",v:e.name},{k:"type",l:"Tipo",t:"select",o:["Prova","Trabalho","Atividade","Exercício","Apresentação","Participação","Recuperação","Outros"],v:e.type},{k:"score",l:"Nota de 0 a 10 (vazio = ainda sem nota)",v:e.score==null?"":String(e.score).replace(".",","),ph:"8,5"},{k:"date",l:"Data",t:"date",v:e.date}],
@@ -234,11 +256,11 @@ function evalForm(sid,q,id){const e=S.evals.find(x=>x.id===id)||{type:"Prova",da
 const delEval=id=>confirmDo("Excluir esta nota?",()=>{S.evals=S.evals.filter(e=>e.id!==id)});
 const delTask=id=>confirmDo("Excluir esta tarefa?",()=>{S.tasks=S.tasks.filter(t=>t.id!==id)});
 function choose(title,opts,cur,cb){const e=sheet(`<h1 style="font-size:22px;margin-bottom:12px">${title}</h1>${opts.map(([k,n])=>`<button class="btn ${String(k)===String(cur)?"":"g"}" data-k="${k}" style="width:100%;margin-top:8px">${n}</button>`).join("")}`);e.onclick=ev=>{const k=ev.target.dataset?.k;if(k===undefined&&ev.target!==e)return;e.remove();if(k!==undefined)cb(k)}}
-const vq=()=>S.user.vq===0?0:(S.user.vq||1),vlab=()=>vq()?vq()+"º trimestre":"Geral";
-const pickView=()=>choose("Ver notas de",[[1,"1º trimestre"],[2,"2º trimestre"],[3,"3º trimestre"],[0,"Geral (todos juntos)"]],vq(),k=>{S.user.vq=+k;commit()});
+const vq=()=>S.user.vq===0?0:Math.min(S.user.vq||1,periods()),vlab=()=>vq()?periodLabel(vq()):"Geral";
+const pickView=()=>choose("Ver notas de",[...periodList().map(q=>[q,periodLabel(q)]),[0,"Geral (todos juntos)"]],vq(),k=>{S.user.vq=+k;commit()});
 const FIL={open:"Abertas",late:"Atrasadas",done:"Feitas",all:"Todas"};
 const pickFilter=()=>choose("Filtrar tarefas",Object.entries(FIL),view.tab||"open",k=>{view.tab=k;render()});
-function pickQ_old(){form("Trimestre atual",[{k:"q",l:"Em qual trimestre você está?",t:"select",o:[[1,"1º trimestre"],[2,"2º trimestre"],[3,"3º trimestre"]],v:S.user.cq||1}],o=>{S.user.cq=+o.q})}
+function pickQ_old(){form("Período atual",[{k:"q",l:"Em qual "+periodName()+" você está?",t:"select",o:periodList().map(q=>[q,periodLabel(q)]),v:S.user.cq||1}],o=>{S.user.cq=+o.q})}
 function taskForm(id){const t=S.tasks.find(x=>x.id===id)||{status:"todo",subs:[]};
  form(id?"Editar tarefa":"Nova tarefa",[{k:"title",l:"Título",v:t.title},{k:"desc",l:"Descrição",t:"area",v:t.desc},{k:"sid",l:"Matéria",t:"select",o:[["","Sem matéria"],...S.subjects.map(s=>[s.id,s.name])],v:t.sid},{k:"due",l:"Prazo",t:"date",v:t.due},
  {k:"subs",l:"Subtarefas (uma por linha)",t:"area",v:(t.subs||[]).map(s=>s.t).join("\n")}],
@@ -249,7 +271,7 @@ function eventForm(date){form("Novo evento",[{k:"title",l:"Título",v:""},{k:"ty
  o=>{if(!o.title)return"Informe o título.";if(!o.date)return"Informe a data.";S.events.push({id:uid(),...o})})}
 function quickAdd(){if(!S.subjects.length)return subjectForm();const e=sheet(`<h1 style="font-size:22px;margin-bottom:12px">Adicionar</h1><div class="grid"><button class="btn g" data-a="n">Nota</button><button class="btn g" data-a="t">Tarefa</button></div>`);
  e.onclick=ev=>{const a=ev.target.dataset.a;if(!a&&ev.target!==e)return;e.remove();if(a==="n")pickSubject();if(a==="t")taskForm()}}
-function pickSubject(){form("Em qual matéria?",[{k:"sid",l:"Matéria",t:"select",o:S.subjects.map(s=>[s.id,s.name])},{k:"q",l:"Trimestre",t:"select",o:[[1,"1º trimestre"],[2,"2º trimestre"],[3,"3º trimestre"]]}],o=>{setTimeout(()=>evalForm(o.sid,+o.q),0)})}
+function pickSubject(){form("Em qual matéria?",[{k:"sid",l:"Matéria",t:"select",o:S.subjects.map(s=>[s.id,s.name])},{k:"q",l:periodName()[0].toUpperCase()+periodName().slice(1),t:"select",o:periodList().map(q=>[q,periodLabel(q)]),v:vq()||1}],o=>{setTimeout(()=>evalForm(o.sid,+o.q),0)})}
 
 /* ===== Navegação ===== */
 const TRASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
@@ -257,10 +279,11 @@ const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1
 const TABS=[["home","Início"],["cal","Agenda"],["tasks","Tarefas"],["notes","Notas"]];
 function go(p,id){view={p,id,tab:view.tab,m:view.m,day:view.day,open:{}};const a=$("#app");a.classList.remove("pg");render();void a.offsetWidth;a.classList.toggle("push",p==="subject");a.classList.add("pg");clearTimeout(go.t);go.t=setTimeout(()=>a.classList.remove("pg"),900);scrollTo(0,0)}
 function render(){
- if(!S.user){$("#app").innerHTML=`<h1>STUDY OS</h1><p class="sub">Configure seu perfil para começar.</p><div class="empty" style="margin-top:30px"><button class="btn" id="st">Começar</button></div>`;$("#st").onclick=()=>setup(true);$("#nav").innerHTML="";return}
+ if(!SESSION){renderAuth("login");return}
+ if(!S.user){$("#app").innerHTML=`<div class="auth"><h1>STUDY OS</h1><p class="sub">Carregando seus dados…</p></div>`;$("#nav").innerHTML="";return}
  const base=view.p==="subject"?"notes":view.p==="memo"?"memos":view.p==="settings"?"":view.p;
- $("#nav").innerHTML=`<div class="sb-only brand"><span class="logo"></span><b>STUDY OS</b></div><button class="sb-only srch" onclick="palette()"><span>Buscar…</span><kbd>⌘K</kbd></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 13</span></div>`;
- $("#app").innerHTML=tbar()+({home,cal,tasks,notes,subject,settings})[view.p]()+`<p class="mut" style="text-align:center;margin-top:36px;font-size:12px">STUDY OS · versão 13</p>`}
+ $("#nav").innerHTML=`<div class="sb-only brand"><span class="logo"></span><b>STUDY OS</b></div><button class="sb-only srch" onclick="palette()"><span>Buscar…</span><kbd>⌘K</kbd></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 14</span></div>`;
+ $("#app").innerHTML=tbar()+({home,cal,tasks,notes,subject,settings})[view.p]()+`<p class="mut" style="text-align:center;margin-top:36px;font-size:12px">STUDY OS · versão 14</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go,b.dataset.id)});
 
 /* ===== Telas ===== */
@@ -274,25 +297,25 @@ function home(){const u=S.user,pend=S.tasks.filter(t=>t.status!=="done"),dn=S.ta
  <h1 style="margin-top:10px">${greet()}, ${esc(u.name)}.</h1><p class="sub">${quotes[new Date().getDate()%quotes.length]}</p>
  <div class="quick" style="margin-top:18px"><button class="btn s" onclick="quickAdd()">+ Adicionar</button><button class="btn s g" onclick="pickView()">Ver: ${vlab()} ▾</button><button class="btn s g" onclick="taskForm()">Tarefa</button></div>
  <h2>Resumo</h2><div class="grid"><div class="card"><div class="mut">Média · ${vlab()}</div><div class="big">${fmt(gAvg(vq()))}</div></div><div class="card"><div class="mut">Tarefas</div><div class="big">${pend.length}<span class="mut"> pendentes</span></div><div class="mut">${dn} concluídas</div></div></div>
- ${vq()?"":`<h2>Trimestres</h2><div class="grid3">${[1,2,3].map(q=>`<div class="card"><div class="mut">${q}º tri</div><div class="big sm">${fmt(gAvg(q))}</div></div>`).join("")}</div>`}
+ ${vq()?"":`<h2>${periodName()[0].toUpperCase()+periodName().slice(1)}s</h2><div class="${periods()===4?"grid":"grid3"}">${periodList().map(q=>`<div class="card"><div class="mut">${q}º ${periodName().slice(0,3)}</div><div class="big sm">${fmt(gAvg(q))}</div></div>`).join("")}</div>`}
  <h2>Hoje</h2>${ag.length?ag.map(a=>`<div class="card row"><span>${esc(a.n)}</span><span class="mut">${a.t||a.s}</span></div>`).join(""):`<div class="empty">Nada marcado para hoje.</div>`}
  <h2>Próximos prazos</h2>${up.length?up.map(taskRow).join(""):`<div class="empty">Sem tarefas com prazo. <br><br><button class="btn s" onclick="taskForm()">Criar tarefa</button></div>`}
  <h2>Desempenho por matéria</h2>${S.subjects.length?S.subjects.map(s=>{const a=vq()?qAvg(s.id,vq()):yAvg(s.id);return`<div class="card item" onclick="go('subject','${s.id}')"><div class="row"><span>${esc(s.name)}</span><b>${fmt(a)}</b></div><div class="bar"><i style="width:${(a||0)*10}%"></i></div></div>`}).join(""):`<div class="empty">Cadastre suas matérias em Notas para ver as médias.</div>`}`}
 function notes(){const v=vq(),min=+S.user.min,val=s=>v?qAvg(s.id,v):yAvg(s.id),rows=S.subjects.map(s=>({s,a:val(s),ev:S.evals.filter(e=>e.sid===s.id&&(!v||e.q===v)).sort((a,b)=>(a.date||"").localeCompare(b.date||""))}));
- return`<div class="row"><h1>Notas</h1><button class="btn s g" onclick="pickView()">${vlab()} ▾</button></div><p class="sub">${v?"Só o "+v+"º trimestre aparece aqui.":"Todos os trimestres juntos."}</p>
+ return`<div class="row"><h1>Notas</h1><button class="btn s g" onclick="pickView()">${vlab()} ▾</button></div><p class="sub">${v?"Só o "+periodLabel(v)+" aparece aqui.":"Todos os "+periodName()+"s juntos."}</p>
  <div class="card" style="margin-top:18px"><div class="mut" style="margin-bottom:6px">Média por matéria</div>${rows.map(r=>`<div class="crow"><span>${esc(r.s.name)}</span><div class="trk"><i class="${r.a!=null&&r.a<min?"lo":""}" style="width:${(r.a||0)*10}%"></i><u style="left:${min*10}%"></u></div><b>${fmt(r.a)}</b></div>${r.ev.length?`<div class="chips">${r.ev.map(e=>`<span class="chip">${esc(e.name)} <b>${e.score==null?"–":fmt(e.score)}</b></span>`).join("")}</div>`:""}`).join("")}<div class="mut" style="margin-top:10px;font-size:12px">A linha marca a média da escola (${fmt(min)}).</div></div>
- <div class="cgrid">${rows.map(r=>`<div class="card item" onclick="go('subject','${r.s.id}')"><div class="row"><b style="font-size:17px">${esc(r.s.name)}</b><span class="big sm" ${r.a!=null&&r.a<min?'style="color:#ff9c9c"':""}>${fmt(r.a)}</span></div>${v?"":`<div class="mut" style="margin-top:4px">1º ${fmt(qAvg(r.s.id,1))} · 2º ${fmt(qAvg(r.s.id,2))} · 3º ${fmt(qAvg(r.s.id,3))}</div>`}</div>`).join("")}</div>
+ <div class="cgrid">${rows.map(r=>`<div class="card item" onclick="go('subject','${r.s.id}')"><div class="row"><b style="font-size:17px">${esc(r.s.name)}</b><span class="big sm" ${r.a!=null&&r.a<min?'style="color:#ff9c9c"':""}>${fmt(r.a)}</span></div>${v?"":`<div class="mut" style="margin-top:4px">${periodList().map(q=>q+"º "+fmt(qAvg(r.s.id,q))).join(" · ")}</div>`}</div>`).join("")}</div>
  <button class="btn g s" onclick="subjectForm()">+ Matéria</button>`}
 function evRow(e){return`<div class="sw">${swb("delEval('"+e.id+"')")}<div class="card swc item" data-d="e:${e.id}" style="background:var(--bg2);padding:12px 14px" onclick="evalForm('${e.sid}',${e.q},'${e.id}')"><div class="row"><div><div>${esc(e.name)}</div><div class="mut" style="font-size:12px">${e.type}${e.date?" · "+dbr(e.date):""}</div></div><b>${e.score==null?'<span class="pill">sem nota</span>':fmt(e.score)}</b></div></div></div>`}
 function subject(){const s=subj(view.id);if(!s){view.p="notes";return notes()}const v=vq();
  const sec=q=>{const ev=S.evals.filter(e=>e.sid===s.id&&e.q===q).sort((a,b)=>(a.date||"").localeCompare(b.date||"")),a=qAvg(s.id,q),n=ev.filter(e=>e.score!=null).length;
-  return`<div class="card"><div class="row"><div><b>${q}º trimestre</b><div class="mut">${n?`${n} nota${n>1?"s":""} · soma ÷ ${n}`:"Sem notas"}</div></div><span class="big sm">${fmt(a)}</span></div><div style="margin-top:14px">${ev.map(evRow).join("")}<button class="btn s" onclick="evalForm('${s.id}',${q})">+ Nova nota</button></div></div>`};
+  return`<div class="card"><div class="row"><div><b>${periodLabel(q)}</b><div class="mut">${n?`${n} nota${n>1?"s":""} · soma ÷ ${n}`:"Sem notas"}</div></div><span class="big sm">${fmt(a)}</span></div><div style="margin-top:14px">${ev.map(evRow).join("")}<button class="btn s" onclick="evalForm('${s.id}',${q})">+ Nova nota</button></div></div>`};
  return`<button class="ic" onclick="go('notes')">‹ Notas</button><div class="row"><h1>${esc(s.name)}</h1><button class="btn s g" onclick="subjectForm('${s.id}')">Editar</button></div><div class="row" style="margin:6px 0 16px"><span class="sub" style="margin:0">${v?"":"Média anual "+fmt(yAvg(s.id))}</span><button class="btn s g" onclick="pickView()">${vlab()} ▾</button></div>
- ${(v?[v]:[1,2,3]).map(sec).join("")}
- ${v?`<div class="card"><b>Quanto preciso tirar?</b><p class="mut">Na próxima nota do ${v}º trimestre.</p><label>Média que eu quero<input id="tg" type="number" step="0.1" value="${S.user.min}"></label><button class="btn" style="margin-top:14px;width:100%" onclick="calcNeed('${s.id}',${v})">Calcular</button><p id="res" style="margin-top:12px"></p></div>`:""}
+ ${(v?[v]:periodList()).map(sec).join("")}
+ ${v?`<div class="card"><b>Quanto preciso tirar?</b><p class="mut">Na próxima nota do ${periodLabel(v)}.</p><label>Média que eu quero<input id="tg" type="number" step="0.1" value="${S.user.min}"></label><button class="btn" style="margin-top:14px;width:100%" onclick="calcNeed('${s.id}',${v})">Calcular</button><p id="res" style="margin-top:12px"></p></div>`:""}
  <button class="btn d" style="margin-top:20px" onclick="confirmDo('Excluir a matéria ${esc(s.name).replace(/'/g,"")}?',()=>{S.evals=S.evals.filter(e=>e.sid!=='${s.id}');S.subjects=S.subjects.filter(x=>x.id!=='${s.id}');view={p:'notes'}})">Excluir matéria</button>`}
 function calcNeed(sid,q){const t=num($("#tg").value),r=$("#res");if(!(t>=0&&t<=10)){r.textContent="Informe uma média entre 0 e 10.";return}
- if(!S.evals.some(e=>e.sid===sid&&e.q===q&&e.score!=null)){r.textContent="Lance ao menos uma nota neste trimestre para calcular.";return}
+ if(!S.evals.some(e=>e.sid===sid&&e.q===q&&e.score!=null)){r.textContent="Lance ao menos uma nota neste "+periodName()+" para calcular.";return}
  const n=needed(sid,q,t,1);r.innerHTML=n<=0?"Você já garantiu essa média, mesmo tirando 0 na próxima.":n>10?`Não dá para chegar a ${fmt(t)} só com a próxima nota. Seriam necessários ${fmt(n)}.`:`Você precisa de <b>${fmt(n)}</b> na próxima nota.`}
 function tasks(){const f=view.tab||"open";const L=S.tasks.filter(t=>f==="all"||(f==="open"&&t.status!=="done")||(f==="done"&&t.status==="done")||(f==="late"&&overdue(t))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
  return`<div class="row"><h1>Tarefas</h1><button class="btn s" onclick="taskForm()">+ Tarefa</button></div><div style="margin:14px 0 16px"><button class="btn s g" onclick="pickFilter()">${FIL[f]} ▾</button></div>${L.length?`<div class="cgrid">${L.map(taskRow).join("")}</div>`:`<div class="empty">Nenhuma tarefa aqui.</div>`}`}
@@ -310,18 +333,23 @@ function settings(){return`<button class="ic" onclick="go('home')">‹ Início</
  <div class="card item" onclick="exportData()"><div class="row"><span>Exportar backup</span><span class="mut">›</span></div></div>
  <div class="card"><label style="margin:0">Restaurar backup<input type="file" accept="application/json" onchange="importData(this.files[0])"></label></div>
  <div class="card"><b>Uso sem internet</b><p class="mut" style="margin:4px 0 0">${navigator.serviceWorker&&navigator.serviceWorker.controller?"Pronto. O que você lançar sem internet fica guardado e sincroniza sozinho quando a conexão voltar.":"Abra o app uma vez com internet para ele ficar pronto para uso offline."}</p></div>
- <button class="btn d" style="margin-top:14px" onclick="confirmDo('Apagar todos os dados?',()=>{const m={q:S.q,del:S.del,known:S.known};S=Object.assign(seed(),m);view={p:'home'}})">Limpar dados</button>
- <p class="mut" style="margin-top:20px">Os dados ficam apenas neste aparelho. Exporte um backup de vez em quando.</p>`}
+ <div class="card"><b>Conta</b><p class="mut" style="margin:4px 0 0">${esc(SESSION?.user?.email||"")}</p><button class="btn g" style="width:100%;margin-top:12px" onclick="logout()">Sair</button></div>
+ <button class="btn d" style="margin-top:14px" onclick="confirmDo('Apagar todos os dados?',()=>{const prof=S.user,known=S.known,del=S.del,q=S.q;S=blank();S.user=prof;S.known=known;S.del=del;S.q=q;view={p:'home'}})">Limpar dados</button>
+ <p class="mut" style="margin-top:20px">Seus dados ficam salvos na sua conta e neste aparelho. Exporte um backup de vez em quando.</p>`}
 function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="study-os-backup-"+today()+".json";a.click()}
-function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.subjects||!d.evals||!d.tasks)throw 0;const m={q:S.q,del:S.del,known:S.known};S=Object.assign(blank(),d,m);S.v=4;if(!S.user)S.user=seed().user;KINDS.forEach(k=>S[k].forEach(i=>{delete i._h}));delete S.user._h;commit()}catch{alert("Arquivo de backup inválido.")}})}
+function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.subjects||!d.evals||!d.tasks)throw 0;const m={q:S.q,del:S.del,known:S.known};S=Object.assign(blank(),d,m);S.v=4;if(!S.user)throw 0;KINDS.forEach(k=>S[k].forEach(i=>{delete i._h}));delete S.user._h;commit()}catch{alert("Arquivo de backup inválido.")}})}
 
 /* ===== Offline (service worker) ===== */
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-/* ===== Sincronização por item (Supabase) ===== */
+/* ===== Conta (Supabase Auth) e sincronização por usuário ===== */
 const KINDS=["subjects","evals","tasks","events","sessions","notes"];
-const CFG=window.SYNC||{};CFG.code=localStorage.getItem("studyos-code")||"";if(CFG.url&&CFG.key&&!CFG.code){const p=prompt("Senha de sincronização do Study OS:");if(p){CFG.code=p.trim();localStorage.setItem("studyos-code",CFG.code)}}const syncOn=!!(CFG.url&&CFG.key&&CFG.code);let syncSt=syncOn?"wait":"none",stT=null,syncing=false;
-const synTxt=()=>({none:"Salvo só neste aparelho",wait:"Sincronizando…",ok:"Sincronizado",off:"Sem conexão: "+S.q.length+" alteração(ões) aguardando"}[syncSt]);
+const CFG=window.SYNC||{};
+let SESSION=null;try{SESSION=JSON.parse(localStorage.getItem("studyos-session")||"null")}catch(e){}
+const stateKey=()=>SESSION?.user?.id?"state:"+SESSION.user.id:"state";
+const syncOn=()=>!!(CFG.url&&CFG.key&&SESSION?.access_token);
+let syncSt="wait",stT=null,syncing=false;
+const synTxt=()=>({none:"Salvo só neste aparelho",wait:"Sincronizando…",ok:"Sincronizado",off:"Sem conexão: "+S.q.length+" alteração(ões) aguardando"}[syncSt]||"");
 function setSync(x){syncSt=x;document.querySelectorAll("#syn,.sync-t").forEach(e=>e.textContent=synTxt())}
 const hOf=o=>{const{_u,_h,...r}=o;return JSON.stringify(r)};
 const kid=k=>{const i=k.indexOf(":");return[k.slice(0,i),k.slice(i+1)]};
@@ -332,7 +360,26 @@ function touch(){const now=Date.now(),mark=k=>{if(!S.q.includes(k))S.q.push(k)};
  const cur=new Set(keysNow());
  S.known.forEach(k=>{if(!cur.has(k)){const[kind,id]=kid(k);S.del=S.del.filter(d=>!(d.k===kind&&d.id===id));S.del.push({k:kind,id,t:now});mark(k)}});
  S.known=[...cur]}
-async function rpc(fn,body){const r=await fetch(CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+function saveSession(s){SESSION=s;if(s)localStorage.setItem("studyos-session",JSON.stringify(s));else localStorage.removeItem("studyos-session")}
+async function authFetch(path,body,token){let r;try{r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1"+path,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+(token||CFG.key),"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){throw new Error("Sem internet. Confira sua conexão e tente de novo.")}
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(authErr(d,r.status));return d}
+function authErr(d,st){const m=(d.msg||d.message||d.error_description||d.error||"")+"";
+ if(/invalid login|invalid credentials/i.test(m))return"E-mail ou senha incorretos.";
+ if(/already registered|already exists|user already/i.test(m))return"Esse e-mail já tem conta. Toque em Entrar.";
+ if(/password.*(short|least|characters)/i.test(m))return"A senha é muito curta. Use pelo menos 6 caracteres.";
+ if(/limite de contas|3 contas/i.test(m))return"O limite de 3 contas foi atingido.";
+ if(/email.*confirm|not confirmed/i.test(m))return"Confirme seu e-mail antes de entrar. Veja sua caixa de entrada.";
+ if(/rate limit|too many/i.test(m))return"Muitas tentativas. Espere um pouco e tente de novo.";
+ if(st===400)return"Confira os dados e tente de novo.";
+ return m||"Algo deu errado. Tente de novo."}
+function sessionFrom(d){if(!d?.access_token)return null;return{access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000,user:{id:d.user?.id,email:d.user?.email}}}
+async function refreshSession(){if(!SESSION?.refresh_token)return false;
+ try{const d=await authFetch("/token?grant_type=refresh_token",{refresh_token:SESSION.refresh_token});const s=sessionFrom(d);if(!s)return false;saveSession(s);return true}catch(e){return false}}
+async function ensureFresh(){if(SESSION&&SESSION.expires_at-Date.now()<60000&&navigator.onLine)await refreshSession()}
+async function rpc(fn,body){await ensureFresh();
+ const call=()=>fetch(CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+SESSION.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ let r=await call();if(r.status===401&&await refreshSession())r=await call();
+ if(!r.ok)throw new Error(r.status);return r.json()}
 function applyRemote(list){let ch=false;
  list.forEach(r=>{
   if(r.kind==="user"){if(r.data&&r.updated_at>(S.user?._u||0)){S.user={...r.data,_u:r.updated_at};S.user._h=hOf(S.user);S.q=S.q.filter(k=>k!=="user:me");ch=true}return}
@@ -343,22 +390,107 @@ function applyRemote(list){let ch=false;
   if(r.deleted){if(idx>=0)arr.splice(idx,1);S.del=S.del.filter(d=>d!==tomb);S.del.push({k:r.kind,id:r.id,t:r.updated_at})}
   else{const it={...r.data,_u:r.updated_at};it._h=hOf(it);if(idx>=0)arr[idx]=it;else arr.push(it);S.del=S.del.filter(d=>d!==tomb)}});
  S.known=keysNow();return ch}
-function syncSoon(){if(!syncOn)return;setSync("wait");clearTimeout(stT);stT=setTimeout(sync,600)}
-async function sync(){if(!syncOn||syncing||!navigator.onLine||document.querySelector(".sheet"))return;syncing=true;
+function syncSoon(){if(!syncOn())return;setSync("wait");clearTimeout(stT);stT=setTimeout(sync,600)}
+async function sync(){if(!syncOn()||syncing||!navigator.onLine||document.querySelector(".sheet"))return;syncing=true;
  try{const sent={},items=[];
   S.q.forEach(k=>{const[kind,id]=kid(k);
-   if(kind==="user"){const{_u,_h,...d}=S.user;items.push({kind,id:"me",data:d,updated_at:_u||0,deleted:false});sent[k]=_u;return}
+   if(kind==="user"){if(!S.user)return;const{_u,_h,...d}=S.user;items.push({kind,id:"me",data:d,updated_at:_u||0,deleted:false});sent[k]=_u;return}
    const it=S[kind]?.find(x=>x.id===id);
    if(it){const{_u,_h,...d}=it;items.push({kind,id,data:d,updated_at:_u||0,deleted:false});sent[k]=_u}
    else{const t=S.del.find(x=>x.k===kind&&x.id===id);if(t){items.push({kind,id,data:null,updated_at:t.t,deleted:true});sent[k]=t.t}}});
-  const res=await rpc("sync_items",{p_code:CFG.code,p_since:S.seq||0,p_items:items});
-  S.q=S.q.filter(k=>{if(!(k in sent))return true;const[kind,id]=kid(k);let cur;if(kind==="user")cur=S.user._u;else{const it=S[kind].find(x=>x.id===id);cur=it?it._u:(S.del.find(x=>x.k===kind&&x.id===id)||{}).t}return cur!==sent[k]});
-  const ch=applyRemote(res.items||[]);S.seq=res.seq??S.seq;await DB.set(S);if(ch&&view.p!=="memo")render();setSync("ok")}
+  const res=await rpc("sync_items_user",{p_since:S.seq||0,p_items:items});
+  S.q=S.q.filter(k=>{if(!(k in sent))return true;const[kind,id]=kid(k);let cur;if(kind==="user")cur=S.user?._u;else{const it=S[kind].find(x=>x.id===id);cur=it?it._u:(S.del.find(x=>x.k===kind&&x.id===id)||{}).t}return cur!==sent[k]});
+  const ch=applyRemote(res.items||[]);S.seq=res.seq??S.seq;await DB.set(S,stateKey());if(ch&&view.p!=="memo"&&S.user)render();setSync("ok")}
  catch(e){setSync("off")}finally{syncing=false}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",sync);setInterval(sync,15000);
-/* ===== Dados iniciais (Lohan) ===== */
-const MATERIAS=["Artes","Biologia","Educação Física","Filosofia","Física","Geografia","História","Espanhol","Inglês","Português","Matemática","Química","Sociologia"];
-function seed(){const s=blank();s.user={name:"Lohan",school:"Manoel Henrique de Assis",year:"Ensino médio",min:6,formula:"simple",tw:[1,1,1],countPending:false};s.subjects=MATERIAS.map((n,i)=>{const o={id:"m"+i,name:n,teacher:""};o._h=hOf(o);o._u=0;return o});s.user._h=hOf(s.user);s.user._u=0;s.known=keysNow.call(null)&&s.subjects.map(x=>"subjects:"+x.id);return s}
+
+/* ===== Telas de login e cadastro ===== */
+const MATERIAS=["Matemática","Português","Física","Química","Biologia","História","Geografia","Filosofia","Sociologia","Inglês","Espanhol","Artes","Educação Física","Redação","Literatura"];
+function seed(profile,subjects){const s=blank();s.user={formula:"simple",tw:Array.from({length:profile.periods},()=>1),countPending:false,vq:1,...profile};
+ s.subjects=subjects.map(n=>{const o={id:uid(),name:n,teacher:""};o._h=hOf(o);o._u=Date.now();return o});
+ s.user._h=hOf(s.user);s.user._u=Date.now();s.known=s.subjects.map(x=>"subjects:"+x.id);s.q=["user:me",...s.known];return s}
+function renderAuth(mode,msg){$("#nav").innerHTML="";
+ $("#app").innerHTML=mode==="register"?registerHtml():loginHtml(msg);
+ if(mode==="register")wireRegister();else wireLogin()}
+function loginHtml(msg){return`<div class="auth"><h1>STUDY OS</h1><p class="sub">Entre para ver suas notas, tarefas e agenda.</p>
+ <div class="card"><label for="li-email">E-mail</label><input id="li-email" type="email" autocomplete="email" inputmode="email">
+ <label for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password"><button type="button" data-show="li-pass" aria-label="Mostrar senha">Mostrar</button></div>
+ <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button>
+ <div style="text-align:center"><button class="link" id="li-forgot">Esqueci minha senha</button></div></div>
+ <p class="sub" style="text-align:center;margin-top:18px">Ainda não tem conta?</p>
+ <div style="text-align:center"><button class="link" id="li-reg" style="font-weight:600">Registrar-se</button></div></div>`}
+function registerHtml(){return`<div class="auth"><h1>Criar conta</h1><p class="sub">Leva menos de um minuto.</p>
+ <div class="card">
+ <label for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Primeiro nome">
+ <label for="rg-email">E-mail</label><input id="rg-email" type="email" autocomplete="email" inputmode="email">
+ <label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div>
+ <label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>
+ <label for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization">
+ <label for="rg-year">Ano escolar</label><input id="rg-year" placeholder="Ex.: 2º ano do ensino médio">
+ <label>Na sua escola são bimestres ou trimestres?</label>
+ <div class="seg" role="radiogroup" aria-label="Período letivo">
+  <label><input type="radio" name="rg-periods" value="3" checked><span>Trimestre<br><small>3 períodos</small></span></label>
+  <label><input type="radio" name="rg-periods" value="4"><span>Bimestre<br><small>4 períodos</small></span></label></div>
+ <label for="rg-min">Média mínima para aprovar</label><input id="rg-min" type="number" step="0.1" min="0" max="10" value="6">
+ <label>Suas matérias</label>
+ <div class="subj">${MATERIAS.map(m=>`<label><input type="checkbox" class="rg-subj" value="${esc(m)}"><span>${esc(m)}</span></label>`).join("")}</div>
+ <label for="rg-custom">Outra matéria</label>
+ <div class="row"><input id="rg-custom" placeholder="Nome da matéria" style="flex:1"><button class="btn g" id="rg-add" type="button" style="width:auto;margin:0">Adicionar</button></div>
+ <div class="customs" id="rg-customs"></div>
+ <p class="err" id="rg-err" role="alert"></p><button class="btn" id="rg-go">Criar conta</button></div>
+ <div style="text-align:center"><button class="link" id="rg-back">Já tenho conta · Entrar</button></div></div>`}
+function wireShow(scope){scope.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.show);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Mostrar":"Ocultar"})}
+function wireLogin(){wireShow(document);
+ $("#li-reg").onclick=()=>renderAuth("register");
+ $("#li-forgot").onclick=async()=>{const email=$("#li-email").value.trim(),err=$("#li-err");
+  if(!email){err.textContent="Digite seu e-mail primeiro.";return}
+  try{await authFetch("/recover",{email});err.className="ok";err.textContent="Enviamos um link para redefinir a senha. Veja seu e-mail."}catch(e){err.className="err";err.textContent=e.message}};
+ const go=async()=>{const email=$("#li-email").value.trim(),pass=$("#li-pass").value,err=$("#li-err"),btn=$("#li-go");
+  if(!email||!pass){err.textContent="Digite e-mail e senha.";return}
+  btn.disabled=true;btn.textContent="Entrando…";
+  try{const d=await authFetch("/token?grant_type=password",{email,password:pass});saveSession(sessionFrom(d));await enterApp()}
+  catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Entrar"}};
+ $("#li-go").onclick=go;
+ $("#li-pass").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
+function wireRegister(){wireShow(document);const customs=[];
+ const drawCustoms=()=>{$("#rg-customs").innerHTML=customs.map((c,i)=>`<div class="row"><span>${esc(c)}</span><button class="ic" data-rm="${i}" aria-label="Remover ${esc(c)}">✕</button></div>`).join("");
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{customs.splice(+b.dataset.rm,1);drawCustoms()})};
+ const addCustom=()=>{const v=$("#rg-custom").value.trim();if(!v)return;
+  if(!customs.some(c=>c.toLowerCase()===v.toLowerCase()))customs.push(v);$("#rg-custom").value="";drawCustoms()};
+ $("#rg-add").onclick=addCustom;
+ $("#rg-custom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustom()}});
+ $("#rg-back").onclick=()=>renderAuth("login");
+ $("#rg-go").onclick=async()=>{const err=$("#rg-err"),btn=$("#rg-go");
+  const name=$("#rg-name").value.trim().split(/\s+/)[0],email=$("#rg-email").value.trim(),pass=$("#rg-pass").value,pass2=$("#rg-pass2").value;
+  const school=$("#rg-school").value.trim(),year=$("#rg-year").value.trim(),per=+$('input[name="rg-periods"]:checked').value,min=num($("#rg-min").value);
+  const subjects=[...document.querySelectorAll(".rg-subj:checked")].map(x=>x.value).concat(customs);
+  if(!name)return err.textContent="Digite seu nome.";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent="Digite um e-mail válido.";
+  if(pass.length<6)return err.textContent="A senha precisa ter pelo menos 6 caracteres.";
+  if(pass!==pass2)return err.textContent="As senhas não são iguais.";
+  if(!school)return err.textContent="Digite o nome da sua escola.";
+  if(min==null||min<0||min>10)return err.textContent="A média mínima deve estar entre 0 e 10.";
+  if(!subjects.length)return err.textContent="Marque pelo menos uma matéria.";
+  btn.disabled=true;btn.textContent="Criando conta…";
+  try{let d=await authFetch("/signup",{email,password:pass,data:{name}});
+   let s=sessionFrom(d);
+   if(!s){try{d=await authFetch("/token?grant_type=password",{email,password:pass});s=sessionFrom(d)}catch(e){}}
+   if(!s){renderAuth("login","Conta criada. Confirme seu e-mail e depois entre.");return}
+   saveSession(s);
+   S=seed({name,school,year,min,periods:per},subjects);view={p:"home"};
+   await DB.set(S,stateKey());render();sync()}
+  catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Criar conta"}}}
+async function enterApp(){await ensureFresh();
+ const d=await DB.get(stateKey()).catch(()=>null);
+ S=d&&d.v===4?{...blank(),...d}:blank();view={p:"home"};
+ if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><h1>STUDY OS</h1><p class="sub">Carregando seus dados…</p></div>`}
+ await sync();
+ if(!S.user){S=seed({name:(SESSION.user.email||"").split("@")[0],school:"",year:"",min:6,periods:3},[]);await DB.set(S,stateKey());render();setup(true);sync()}
+ else render()}
+async function logout(){const key=stateKey();
+ try{if(SESSION)await authFetch("/logout",{},SESSION.access_token)}catch(e){}
+ saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"home"};renderAuth("login")}
+
 /* ===== Deslizar da direita para a esquerda = excluir ===== */
 let sx=0,sy=0,sc=null,dx=0,lk=null;
 document.addEventListener("touchstart",e=>{const c=e.target.closest(".swc");if(!c||e.target.closest(".chk"))return;sc=c;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;lk=null;c.style.transition="none"},{passive:true});
@@ -378,7 +510,7 @@ document.addEventListener("keydown",e=>{const typing=/INPUT|TEXTAREA|SELECT/.tes
  if(typing||e.metaKey||e.ctrlKey||e.altKey||!S.user)return;const M={1:"home",2:"cal",3:"tasks",4:"notes"};if(M[e.key])go(M[e.key]);else if(e.key==="n"){e.preventDefault();taskForm()}});
 addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>46),{passive:true});
 /* ===== Início ===== */
-DB.get().then(d=>{if(d&&d.user&&d.v===4){S={...blank(),...d};["habits","hgroups","hlog","hchal","hvac","lroutine","lcomp","lhabit","lhlog","ltask"].forEach(k=>delete S[k]);const re=/^(habits|hgroups|hlog|hchal|hvac|lroutine|lcomp|lhabit|lhlog|ltask):/;S.q=S.q.filter(k=>!re.test(k));S.known=S.known.filter(k=>!re.test(k))}else{S=seed();save(false)}render();sync()}).catch(()=>{S=seed();mem=true;render();sync()});
+(async()=>{if(SESSION){await enterApp()}else renderAuth("login")})().catch(()=>renderAuth("login"));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
 </script>
 </body>
