@@ -426,7 +426,7 @@ function renderAuth(mode,msg){$("#nav").innerHTML="";
 function loginHtml(msg){return`<div class="auth"><div class="logo">S</div><h1>STUDY OS</h1><p class="sub">Entre para ver suas notas, tarefas e agenda.</p>
  <div class="card"><label for="li-email">E-mail</label><input id="li-email" type="email" autocomplete="email" inputmode="email">
  <label for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password"><button type="button" data-show="li-pass" aria-label="Mostrar senha">Mostrar</button></div>
- <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button>
+ <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button><button class="btn g" id="li-google" style="width:100%;margin-top:10px;min-height:54px;border-radius:16px;font-weight:600">Entrar com Google</button>
  <div style="text-align:center"><button class="link" id="li-forgot">Esqueci minha senha</button></div></div>
  <p class="sub" style="text-align:center;margin-top:18px">Ainda não tem conta?</p>
  <div style="text-align:center"><button class="link" id="li-reg" style="font-weight:600">Registrar-se</button></div></div>`}
@@ -455,6 +455,7 @@ function registerHtml(){return`<div class="auth"><div class="logo">S</div><h1>Cr
 function wireShow(scope){scope.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.show);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Mostrar":"Ocultar"})}
 function wireLogin(){wireShow(document);
  $("#li-reg").onclick=()=>renderAuth("register");
+ const gb=$("#li-google");if(gb)gb.onclick=()=>{location.href=CFG.url.replace(/\/$/,"")+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname)};
  $("#li-forgot").onclick=async()=>{const email=$("#li-email").value.trim(),err=$("#li-err");
   if(!email){err.textContent="Digite seu e-mail primeiro.";return}
   try{await authFetch("/recover",{email});err.className="ok";err.textContent="Enviamos um link para redefinir a senha. Veja seu e-mail."}catch(e){err.className="err";err.textContent=e.message}};
@@ -523,7 +524,11 @@ document.addEventListener("keydown",e=>{const typing=/INPUT|TEXTAREA|SELECT/.tes
  if(typing||e.metaKey||e.ctrlKey||e.altKey||!S.user)return;const M={1:"home",2:"cal",3:"tasks",4:"notes"};if(M[e.key])go(M[e.key]);else if(e.key==="n"){e.preventDefault();taskForm()}});
 addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>46),{passive:true});
 /* ===== Início ===== */
-(async()=>{if(SESSION){await enterApp()}else renderAuth("login")})().catch(()=>renderAuth("login"));
+(async()=>{const hp=new URLSearchParams(location.hash.slice(1));
+ if(hp.get("access_token")){history.replaceState(null,"",location.pathname);
+  try{const r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1/user",{headers:{apikey:CFG.key,Authorization:"Bearer "+hp.get("access_token")}});
+   const u=await r.json();saveSession({access_token:hp.get("access_token"),refresh_token:hp.get("refresh_token"),expires_at:Date.now()+(+hp.get("expires_in")||3600)*1000,user:{id:u.id,email:u.email}})}catch(e){}}
+ if(SESSION){await enterApp()}else renderAuth("login")})().catch(()=>renderAuth("login"));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
 </script>
 </body>
