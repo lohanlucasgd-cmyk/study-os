@@ -156,9 +156,20 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
  .sheet>div{border-radius:26px 26px 0 0;animation:sheetup .38s cubic-bezier(.32,.72,0,1)}}
 
 /* Login / cadastro */
-.auth{max-width:460px;margin:0 auto;padding-top:8vh}.auth h1{font-size:40px}.auth .card{margin-top:22px}
-.auth .btn{width:100%;margin-top:16px}.auth .link{background:none;border:0;color:#fff;cursor:pointer;padding:12px;min-height:44px;font-size:15px}
-.auth .err{color:#ff8a8a;margin-top:12px;min-height:20px}.auth .ok{color:#8ee6a8;margin-top:12px}
+.auth{max-width:480px;margin:0 auto;padding:7vh 4px 40px;animation:authin .5s cubic-bezier(.32,.72,0,1)}
+@keyframes authin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.auth .logo{width:64px;height:64px;border-radius:20px;margin-bottom:20px;background:radial-gradient(120% 120% at 20% 15%,#3a3a40,#101012 60%);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:800;letter-spacing:-1px;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.auth h1{font-size:42px;letter-spacing:-1.5px;line-height:1.05}
+.auth .sub{font-size:16px;margin-top:8px}
+.auth .card{margin-top:26px;padding:24px;border-radius:26px;background:linear-gradient(180deg,#17171a,#111113);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.auth .sec{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:26px 0 4px}
+.auth .sec:first-child{margin-top:0}
+.auth .btn{width:100%;margin-top:22px;min-height:54px;border-radius:16px;font-size:16px;font-weight:700}
+.auth .link{background:none;border:0;color:#fff;cursor:pointer;padding:12px;min-height:44px;font-size:15px}
+.auth .err{color:#ff8a8a;margin-top:14px;min-height:20px}.auth .ok{color:#8ee6a8;margin-top:14px}
+.auth input{border-radius:14px}
+.auth .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.auth .grid2{grid-template-columns:1fr}}
 .pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-38%);background:none;border:0;color:var(--mut);cursor:pointer;min-height:44px;padding:0 10px}
 .subj{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.subj label{margin:0}
 .subj input{position:absolute;opacity:0;width:auto;min-height:0}.subj span{display:inline-block;padding:10px 14px;min-height:44px;border-radius:99px;background:var(--bg2);color:var(--mut);cursor:pointer}
@@ -280,7 +291,7 @@ const TABS=[["home","Início"],["cal","Agenda"],["tasks","Tarefas"],["notes","No
 function go(p,id){view={p,id,tab:view.tab,m:view.m,day:view.day,open:{}};const a=$("#app");a.classList.remove("pg");render();void a.offsetWidth;a.classList.toggle("push",p==="subject");a.classList.add("pg");clearTimeout(go.t);go.t=setTimeout(()=>a.classList.remove("pg"),900);scrollTo(0,0)}
 function render(){
  if(!SESSION){renderAuth("login");return}
- if(!S.user){$("#app").innerHTML=`<div class="auth"><h1>STUDY OS</h1><p class="sub">Carregando seus dados…</p></div>`;$("#nav").innerHTML="";return}
+ if(!S.user){$("#app").innerHTML=`<div class="auth"><div class="logo">S</div><h1>STUDY OS</h1><p class="sub">Carregando seus dados…</p></div>`;$("#nav").innerHTML="";return}
  const base=view.p==="subject"?"notes":view.p==="memo"?"memos":view.p==="settings"?"":view.p;
  $("#nav").innerHTML=`<div class="sb-only brand"><span class="logo"></span><b>STUDY OS</b></div><button class="sb-only srch" onclick="palette()"><span>Buscar…</span><kbd>⌘K</kbd></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 14</span></div>`;
  $("#app").innerHTML=tbar()+({home,cal,tasks,notes,subject,settings})[view.p]()+`<p class="mut" style="text-align:center;margin-top:36px;font-size:12px">STUDY OS · versão 14</p>`}
@@ -412,19 +423,21 @@ function seed(profile,subjects){const s=blank();s.user={formula:"simple",tw:Arra
 function renderAuth(mode,msg){$("#nav").innerHTML="";
  $("#app").innerHTML=mode==="register"?registerHtml():loginHtml(msg);
  if(mode==="register")wireRegister();else wireLogin()}
-function loginHtml(msg){return`<div class="auth"><h1>STUDY OS</h1><p class="sub">Entre para ver suas notas, tarefas e agenda.</p>
+function loginHtml(msg){return`<div class="auth"><div class="logo">S</div><h1>STUDY OS</h1><p class="sub">Entre para ver suas notas, tarefas e agenda.</p>
  <div class="card"><label for="li-email">E-mail</label><input id="li-email" type="email" autocomplete="email" inputmode="email">
  <label for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password"><button type="button" data-show="li-pass" aria-label="Mostrar senha">Mostrar</button></div>
  <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button>
  <div style="text-align:center"><button class="link" id="li-forgot">Esqueci minha senha</button></div></div>
  <p class="sub" style="text-align:center;margin-top:18px">Ainda não tem conta?</p>
  <div style="text-align:center"><button class="link" id="li-reg" style="font-weight:600">Registrar-se</button></div></div>`}
-function registerHtml(){return`<div class="auth"><h1>Criar conta</h1><p class="sub">Leva menos de um minuto.</p>
+function registerHtml(){return`<div class="auth"><div class="logo">S</div><h1>Criar conta</h1><p class="sub">Suas notas, tarefas e agenda num lugar só. Leva menos de um minuto.</p>
  <div class="card">
+ <p class="sec">Você</p>
  <label for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Primeiro nome">
  <label for="rg-email">E-mail</label><input id="rg-email" type="email" autocomplete="email" inputmode="email">
  <label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div>
  <label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>
+ <p class="sec">Sua escola</p>
  <label for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization">
  <label for="rg-year">Ano escolar</label><input id="rg-year" placeholder="Ex.: 2º ano do ensino médio">
  <label>Na sua escola são bimestres ou trimestres?</label>
@@ -432,7 +445,7 @@ function registerHtml(){return`<div class="auth"><h1>Criar conta</h1><p class="s
   <label><input type="radio" name="rg-periods" value="3" checked><span>Trimestre<br><small>3 períodos</small></span></label>
   <label><input type="radio" name="rg-periods" value="4"><span>Bimestre<br><small>4 períodos</small></span></label></div>
  <label for="rg-min">Média mínima para aprovar</label><input id="rg-min" type="number" step="0.1" min="0" max="10" value="6">
- <label>Suas matérias</label>
+ <p class="sec">Suas matérias</p><p class="mut" style="margin:0 0 4px;font-size:14px">Toque nas que você tem. Dá pra mudar depois.</p>
  <div class="subj">${MATERIAS.map(m=>`<label><input type="checkbox" class="rg-subj" value="${esc(m)}"><span>${esc(m)}</span></label>`).join("")}</div>
  <label for="rg-custom">Outra matéria</label>
  <div class="row"><input id="rg-custom" placeholder="Nome da matéria" style="flex:1"><button class="btn g" id="rg-add" type="button" style="width:auto;margin:0">Adicionar</button></div>
@@ -483,7 +496,7 @@ function wireRegister(){wireShow(document);const customs=[];
 async function enterApp(){await ensureFresh();
  const d=await DB.get(stateKey()).catch(()=>null);
  S=d&&d.v===4?{...blank(),...d}:blank();view={p:"home"};
- if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><h1>STUDY OS</h1><p class="sub">Carregando seus dados…</p></div>`}
+ if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><div class="logo">S</div><h1>STUDY OS</h1><p class="sub">Carregando seus dados…</p></div>`}
  await sync();
  if(!S.user){S=seed({name:(SESSION.user.email||"").split("@")[0],school:"",year:"",min:6,periods:3},[]);await DB.set(S,stateKey());render();setup(true);sync()}
  else render()}
