@@ -218,6 +218,18 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
 .auth-main{padding:42px 48px}
 .auth-box{width:min(430px,100%)}
 @media(max-width:820px){.auth{grid-template-columns:1fr}.auth-main{padding:28px 12px 42px}}
+
+/* Blackcat auth v3 */
+@media(min-width:900px){#app:has(.auth){margin-left:0!important;max-width:none;padding:0}#app:has(.auth)>*{max-width:none}}
+.auth-side{background:#070708}
+.auth-side:before,.auth-side:after{display:none}
+.auth-side .orb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55;pointer-events:none}
+.auth-side .orb.a{width:420px;height:420px;left:-120px;top:-140px;background:#3a3a40;animation:drift1 14s ease-in-out infinite alternate}
+.auth-side .orb.b{width:300px;height:300px;right:-80px;top:34%;background:#232327;animation:drift2 18s ease-in-out infinite alternate}
+.auth-side .orb.c{width:180px;height:180px;left:38%;bottom:-70px;background:#4a4a52;opacity:.35;animation:drift1 11s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(90px,70px) scale(1.15)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-80px,90px) scale(.92)}}
+.auth-brand{display:none}
 </style>
 </head>
 <body>
@@ -464,7 +476,7 @@ function renderAuth(mode,msg){$("#nav").innerHTML="";
  $("#app").innerHTML=mode==="register"?registerHtml():loginHtml(msg);
  const side=document.querySelector(".auth-side");if(side)side.addEventListener("pointermove",e=>{const r=side.getBoundingClientRect();side.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");side.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%")});
  if(mode==="register")wireRegister();else wireLogin()}
-function authSide(active){return`<aside class="auth-side"><div class="auth-brand"><span class="auth-mark">●</span>Blackcat</div><h2>Seus estudos,<br>sem bagunça.</h2><p>Notas, tarefas e agenda em um lugar só, do seu jeito.</p><div class="auth-steps"><div class="auth-step ${active===1?"on":""}"><b>1</b><span>Entre na sua conta</span></div><div class="auth-step ${active===2?"on":""}"><b>2</b><span>Monte suas matérias</span></div><div class="auth-step"><b>3</b><span>Acompanhe seu progresso</span></div></div></aside>`}
+function authSide(active){return`<aside class="auth-side"><span class="orb a"></span><span class="orb b"></span><span class="orb c"></span><div class="auth-brand"><span class="auth-mark">●</span>Blackcat</div><h2>Seus estudos,<br>sem bagunça.</h2><p>Notas, tarefas e agenda em um lugar só, do seu jeito.</p><div class="auth-steps"><div class="auth-step ${active===1?"on":""}"><b>1</b><span>Entre na sua conta</span></div><div class="auth-step ${active===2?"on":""}"><b>2</b><span>Monte suas matérias</span></div><div class="auth-step"><b>3</b><span>Acompanhe seu progresso</span></div></div></aside>`}
 function loginHtml(msg){return`<div class="auth">${authSide(1)}<main class="auth-main"><div class="auth-box"><h1>Bem-vindo de volta</h1><p class="sub">Entre para continuar de onde parou.</p>
  <div class="card"><button class="btn auth-google" id="li-google"><span style="font-weight:800">G</span> Continuar com Google</button><div class="auth-or">ou</div>
  <label for="li-email">E-mail</label><input id="li-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com">
