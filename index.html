@@ -394,12 +394,14 @@ function cal(){const n=new Date(),m=view.m||{y:n.getFullYear(),mo:n.getMonth()},
 const shiftM=(y,m,d)=>{const x=new Date(y,m+d,1);return{y:x.getFullYear(),mo:x.getMonth()}};
 function settings(){return`<button class="ic" onclick="go('home')">‹ Início</button><h1>Ajustes</h1>
  <div class="card item" onclick="setup()"><div class="row"><span>Perfil, escola e fórmula das médias</span><span class="mut">›</span></div></div>
+ <div class="card"><b>Idioma</b><div class="seg" style="margin-top:10px">${[["en","English"],["pt","Português"],["es","Español"]].map(([c,n])=>`<label><input type="radio" name="lang" value="${c}" ${(localStorage.getItem("blackcat-lang")||"en")===c?"checked":""} onchange="setLang('${c}')"><span>${n}</span></label>`).join("")}</div></div>
  <div class="card item" onclick="exportData()"><div class="row"><span>Exportar backup</span><span class="mut">›</span></div></div>
  <div class="card"><label style="margin:0">Restaurar backup<input type="file" accept="application/json" onchange="importData(this.files[0])"></label></div>
  <div class="card"><b>Uso sem internet</b><p class="mut" style="margin:4px 0 0">${navigator.serviceWorker&&navigator.serviceWorker.controller?"Pronto. O que você lançar sem internet fica guardado e sincroniza sozinho quando a conexão voltar.":"Abra o app uma vez com internet para ele ficar pronto para uso offline."}</p></div>
  <div class="card"><b>Conta</b><p class="mut" style="margin:4px 0 0">${esc(SESSION?.user?.email||"")}</p><button class="btn g" style="width:100%;margin-top:12px" onclick="logout()">Sair</button></div>
  <button class="btn d" style="margin-top:14px" onclick="confirmDo('Apagar todos os dados?',()=>{const prof=S.user,known=S.known,del=S.del,q=S.q;S=blank();S.user=prof;S.known=known;S.del=del;S.q=q;view={p:'home'}})">Limpar dados</button>
  <p class="mut" style="margin-top:20px">Seus dados ficam salvos na sua conta e neste aparelho. Exporte um backup de vez em quando.</p>`}
+function setLang(c){localStorage.setItem("blackcat-lang",c);if(S.user){S.user.lang=c;save()}setTimeout(()=>location.reload(),350)}
 function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="study-os-backup-"+today()+".json";a.click()}
 function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.subjects||!d.evals||!d.tasks)throw 0;const m={q:S.q,del:S.del,known:S.known};S=Object.assign(blank(),d,m);S.v=4;if(!S.user)throw 0;KINDS.forEach(k=>S[k].forEach(i=>{delete i._h}));delete S.user._h;commit()}catch{alert("Arquivo de backup inválido.")}})}
 
@@ -555,7 +557,7 @@ async function enterApp(){await ensureFresh();
  if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><div class="logo">●</div><h1>Blackcat</h1><p class="sub">Carregando seus dados…</p></div>`}
  await sync();
  if(!S.user){S=seed({name:(SESSION.user.email||"").split("@")[0],school:"",year:"",min:6,periods:3},[]);await DB.set(S,stateKey());render();setup(true);sync()}
- else render()}
+ else{if(S.user.lang&&localStorage.getItem("blackcat-lang")!==S.user.lang){localStorage.setItem("blackcat-lang",S.user.lang);location.reload();return}render()}}
 async function logout(){const key=stateKey();
  try{if(SESSION)await authFetch("/logout",{},SESSION.access_token)}catch(e){}
  saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"home"};renderAuth("login")}

@@ -1,5 +1,5 @@
 // Mude VERSION a cada atualização do app para forçar o recarregamento dos arquivos.
-const VERSION="blackcat-v25";
+const VERSION="blackcat-v26";
 const CORE=["./","./index.html","./config.js","./i18n.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
