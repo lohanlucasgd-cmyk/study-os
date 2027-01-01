@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Blackcat</title>
@@ -586,5 +586,6 @@ addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>
  if(SESSION){await enterApp()}else renderAuth("login")})().catch(()=>renderAuth("login"));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
