@@ -557,7 +557,7 @@ async function enterApp(){await ensureFresh();
  if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><div class="logo">●</div><h1>Blackcat</h1><p class="sub">Carregando seus dados…</p></div>`}
  await sync();
  if(!S.user){S=seed({name:(SESSION.user.email||"").split("@")[0],school:"",year:"",min:6,periods:3},[]);await DB.set(S,stateKey());render();setup(true);sync()}
- else{if(S.user.lang&&localStorage.getItem("blackcat-lang")!==S.user.lang){localStorage.setItem("blackcat-lang",S.user.lang);location.reload();return}render()}}
+ else{if(S.user.lang&&localStorage.getItem("blackcat-lang-v2")&&localStorage.getItem("blackcat-lang")!==S.user.lang){localStorage.setItem("blackcat-lang",S.user.lang);location.reload();return}render()}}
 async function logout(){const key=stateKey();
  try{if(SESSION)await authFetch("/logout",{},SESSION.access_token)}catch(e){}
  saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"home"};renderAuth("login")}
