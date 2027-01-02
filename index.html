@@ -958,9 +958,9 @@ document.addEventListener("pointerleave",()=>{mx=my=-999});
 const draw=now=>{requestAnimationFrame(draw);
  const mob=isMobile();
  if(!document.querySelector(".auth")){drawn=false;return}
- if(mob){if(drawn)return;drawn=true;last=now;mx=my=px=py=-999;pulses=[]}
- else if(now-last<33||(still.matches&&last))return;last=now;
- const t=(still.matches||mob)?0:now/1000,g=mob?34:28;px+=(mx-px)*.14;py+=(my-py)*.14;
+ if(mob){mx=my=px=py=-999;pulses=[]}
+ if(now-last<(mob?50:33)||(still.matches&&last))return;last=now;
+ const t=still.matches?0:now/1000,g=mob?38:28;px+=(mx-px)*.14;py+=(my-py)*.14;
  if(!still.matches&&!mob&&now>next){next=now+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:now})}
  pulses=pulses.filter(p=>now-p.t<3000);x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle="#fff";x.lineWidth=.7;
  const close=[];
