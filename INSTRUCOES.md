@@ -6,7 +6,7 @@ HTML/CSS/JS puros, sem build, multiusuário com Supabase Auth + sync por conta.
 - **Site no ar:** https://lohanlucasgd-cmyk.github.io/study-os/
 - **Repo:** GitHub `lohanlucasgd-cmyk/study-os` (público), GitHub Pages na raiz da branch `main`
 - **Supabase:** projeto existente ref `xbaegfhhhhgvhjqswtyn` (NÃO criar outro)
-- **Estado em 01/01/2027:** SW `blackcat-v31`, link de teste `?v=31`.
+- **Estado em 01/01/2027:** SW `blackcat-v32`, link de teste `?v=32`.
   Todas as contas/dados foram apagados a pedido do Lucas nesse dia — banco zerado,
   todo mundo se registra de novo.
 
@@ -29,7 +29,7 @@ HTML/CSS/JS puros, sem build, multiusuário com Supabase Auth + sync por conta.
 ## Como publicar uma mudança
 
 1. Editar os arquivos locais.
-2. Subir a versão do `sw.js` (`blackcat-v31` → `v32`...).
+2. Subir a versão do `sw.js` (`blackcat-v32` → `v33`...).
 3. Push dos arquivos alterados para a raiz do repo `study-os`.
 4. Esperar o GitHub Pages atualizar (1–2 min) e **confirmar ao vivo** abrindo
    `https://lohanlucasgd-cmyk.github.io/study-os/?v=NN` — nunca dizer "tá no ar"
