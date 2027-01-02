@@ -432,7 +432,7 @@ async function authFetch(path,body,token){let r;try{r=await fetch(CFG.url.replac
 function authErr(d,st){const m=(d.msg||d.message||d.error_description||d.error||"")+"";
  if(/invalid login|invalid credentials/i.test(m))return"Usuário ou senha incorretos.";
  if(/already registered|already exists|user already/i.test(m))return"Esse e-mail já tem conta. Toque em Entrar.";
- if(/password.*(short|least|characters)/i.test(m))return"A senha é muito curta. Use pelo menos 6 caracteres.";
+ if(/password.*(short|least|characters)/i.test(m))return"A senha é muito curta. Precisa ter 6 caracteres.";
  if(/limite de contas|3 contas/i.test(m))return"O limite de 3 contas foi atingido.";
  if(/email.*confirm|not confirmed/i.test(m))return"Confirme seu e-mail antes de entrar. Veja sua caixa de entrada.";
  if(/rate limit|too many/i.test(m))return"Muitas tentativas. Espere um pouco e tente de novo.";
@@ -494,10 +494,10 @@ function registerHtml(complete){const cu=S.user||{};return`<div class="auth">${a
  <div class="card">
  <p class="sec">Você</p>
  <label for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Primeiro nome" value="${complete?esc(cu.name&&!cu.name.includes("@")?cu.name:""):""}">
- <label for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" maxlength="12" placeholder="ex.: lucas16" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><p class="mut" style="margin-top:8px;font-size:12px">De 4 a 12 letras minúsculas ou números, sem espaços nem símbolos. É único, ninguém mais pode usar o mesmo.</p>
+ <label for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ex.: lucas16" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><p class="mut" style="margin-top:8px;font-size:12px">De 4 a 12 letras minúsculas ou números, sem espaços nem símbolos. É único, ninguém mais pode usar o mesmo.</p>
  <label for="rg-email">E-mail</label><input id="rg-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" value="${complete?esc(SESSION?.user?.email||""):""}" ${complete?"disabled":""}>
  ${complete?"":`<label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div>
- <p class="mut" style="margin-top:8px;font-size:12px">Pelo menos 6 caracteres, com 1 número e 1 letra maiúscula.</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>`}
+ <p class="mut" style="margin-top:8px;font-size:12px">Precisa ter 6 caracteres, um número e uma letra maiúscula.</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>`}
  <p class="sec">Sua escola</p>
  <label for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization" value="${complete?esc(cu.school||""):""}">
  <label for="rg-year">Ano escolar</label><input id="rg-year" placeholder="Ex.: 2º ano do ensino médio" value="${complete?esc(cu.year||""):""}">
@@ -529,7 +529,7 @@ function wireLogin(){wireShow(document);
   catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Entrar"}};
  $("#li-go").onclick=go;
  $("#li-pass").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
-function wireRegister(complete){wireShow(document);const customs=complete?S.subjects.map(s=>s.name).filter(n=>!MATERIAS.includes(n)):[];
+function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user");if(rgUser)rgUser.addEventListener("input",()=>{const v=rgUser.value.replace(/[^a-z0-9]/g,"").slice(0,12);if(rgUser.value!==v)rgUser.value=v});const customs=complete?S.subjects.map(s=>s.name).filter(n=>!MATERIAS.includes(n)):[];
  const drawCustoms=()=>{$("#rg-customs").innerHTML=customs.map((c,i)=>`<div class="row"><span>${esc(c)}</span><button class="ic" data-rm="${i}" aria-label="Remover ${esc(c)}">✕</button></div>`).join("");
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{customs.splice(+b.dataset.rm,1);drawCustoms()})};
  if(complete)drawCustoms();
@@ -545,7 +545,7 @@ function wireRegister(complete){wireShow(document);const customs=complete?S.subj
   if(!name)return err.textContent="Digite seu nome.";
   if(!/^[a-z0-9]{4,12}$/.test(username))return err.textContent="O usuário precisa ter de 4 a 12 letras minúsculas ou números, sem maiúsculas, espaços ou símbolos.";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent="Digite um e-mail válido.";
-  if(!complete&&pass.length<6||!/[0-9]/.test(pass)||!/[A-Z]/.test(pass))return err.textContent="A senha precisa ter pelo menos 6 caracteres, 1 número e 1 letra maiúscula.";
+  if(!complete&&(pass.length<6||!/[0-9]/.test(pass)||!/[A-Z]/.test(pass)))return err.textContent="A senha precisa ter 6 caracteres, um número e uma letra maiúscula.";
   if(!complete&&pass!==pass2)return err.textContent="As senhas não são iguais.";
   if(!school)return err.textContent="Digite o nome da sua escola.";
   if(min==null||min<0||min>10)return err.textContent="A média mínima deve estar entre 0 e 10.";
