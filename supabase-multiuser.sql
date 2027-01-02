@@ -85,7 +85,7 @@ $$;
 revoke all on function public.sync_items_user(bigint, jsonb) from public, anon;
 grant execute on function public.sync_items_user(bigint, jsonb) to authenticated;
 
--- 3) Limite de 3 contas (vale mesmo se alguém chamar a API direto)
+-- 3) Limite de 50 contas (vale mesmo se alguém chamar a API direto)
 create or replace function public.limit_signups()
 returns trigger
 language plpgsql
@@ -93,8 +93,8 @@ security definer
 set search_path = public
 as $$
 begin
-  if (select count(*) from auth.users) >= 3 then
-    raise exception 'Limite de 3 contas atingido.';
+  if (select count(*) from auth.users) >= 50 then
+    raise exception 'Limite de 50 contas atingido.';
   end if;
   return new;
 end;
@@ -104,3 +104,48 @@ drop trigger if exists limit_signups_trigger on auth.users;
 create trigger limit_signups_trigger
   before insert on auth.users
   for each row execute function public.limit_signups();
+
+-- 4) Username único (4-12, só minúsculas e números)
+create table if not exists public.usernames (
+  username text primary key check (username ~ '^[a-z0-9]{4,12}$'),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  email text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.usernames enable row level security;
+-- sem policies: ninguém lê/escreve direto; só via RPCs security definer abaixo
+
+create or replace function public.claim_username(p_username text)
+returns text language plpgsql security definer set search_path = public as $$
+declare v_uid uuid := auth.uid(); v_email text; v_cur text;
+begin
+  if v_uid is null then raise exception 'não autenticado'; end if;
+  if p_username !~ '^[a-z0-9]{4,12}$' then raise exception 'username inválido'; end if;
+  select username into v_cur from public.usernames where user_id = v_uid;
+  if v_cur is not null then
+    if v_cur = p_username then return v_cur; end if;
+    raise exception 'username já definido';
+  end if;
+  select email into v_email from auth.users where id = v_uid;
+  insert into public.usernames(username,user_id,email) values(p_username,v_uid,v_email);
+  return p_username;
+exception when unique_violation then raise exception 'username em uso';
+end; $$;
+revoke all on function public.claim_username(text) from public, anon;
+grant execute on function public.claim_username(text) to authenticated;
+
+create or replace function public.my_username()
+returns text language sql security definer set search_path = public as $$
+  select username from public.usernames where user_id = auth.uid();
+$$;
+revoke all on function public.my_username() from public, anon;
+grant execute on function public.my_username() to authenticated;
+
+-- Login por username: resolve username -> email (trade-off: quem sabe o username descobre o email;
+-- necessário porque o Supabase Auth só loga por email/senha)
+create or replace function public.resolve_username(p_username text)
+returns text language sql security definer set search_path = public as $$
+  select email from public.usernames where username = p_username;
+$$;
+revoke all on function public.resolve_username(text) from public;
+grant execute on function public.resolve_username(text) to anon, authenticated;

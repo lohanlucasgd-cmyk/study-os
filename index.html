@@ -343,7 +343,7 @@ const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1
 const TABS=[["home","Início"],["cal","Agenda"],["tasks","Tarefas"],["notes","Notas"]];
 function go(p,id){view={p,id,tab:view.tab,m:view.m,day:view.day,open:{}};const a=$("#app");a.classList.remove("pg");render();void a.offsetWidth;a.classList.toggle("push",p==="subject");a.classList.add("pg");clearTimeout(go.t);go.t=setTimeout(()=>a.classList.remove("pg"),900);scrollTo(0,0)}
 function render(){
- if(!SESSION){renderAuth("login");return}
+ if(!SESSION){if(!document.querySelector(".auth"))renderAuth(authMode||"login",null,false);return}
  if(!S.user){$("#app").innerHTML=`<div class="auth"><div class="logo">●</div><h1>Blackcat</h1><p class="sub">Carregando seus dados…</p></div>`;$("#nav").innerHTML="";return}
  const base=view.p==="subject"?"notes":view.p==="memo"?"memos":view.p==="settings"?"":view.p;
  $("#nav").innerHTML=`<div class="sb-only brand"><span class="logo"></span><b>BLACKCAT</b></div><button class="sb-only srch" onclick="palette()"><span>Buscar…</span><kbd>⌘K</kbd></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 14</span></div>`;
@@ -398,7 +398,7 @@ function settings(){return`<button class="ic" onclick="go('home')">‹ Início</
  <div class="card item" onclick="exportData()"><div class="row"><span>Exportar backup</span><span class="mut">›</span></div></div>
  <div class="card"><label style="margin:0">Restaurar backup<input type="file" accept="application/json" onchange="importData(this.files[0])"></label></div>
  <div class="card"><b>Uso sem internet</b><p class="mut" style="margin:4px 0 0">${navigator.serviceWorker&&navigator.serviceWorker.controller?"Pronto. O que você lançar sem internet fica guardado e sincroniza sozinho quando a conexão voltar.":"Abra o app uma vez com internet para ele ficar pronto para uso offline."}</p></div>
- <div class="card"><b>Conta</b><p class="mut" style="margin:4px 0 0">${esc(SESSION?.user?.email||"")}</p><button class="btn g" style="width:100%;margin-top:12px" onclick="logout()">Sair</button></div>
+ <div class="card"><b>Conta</b><p class="mut" style="margin:4px 0 0">${S.user.username?"@"+esc(S.user.username)+" · ":""}${esc(SESSION?.user?.email||"")}</p><button class="btn g" style="width:100%;margin-top:12px" onclick="logout()">Sair</button></div>
  <button class="btn d" style="margin-top:14px" onclick="confirmDo('Apagar todos os dados?',()=>{const prof=S.user,known=S.known,del=S.del,q=S.q;S=blank();S.user=prof;S.known=known;S.del=del;S.q=q;view={p:'home'}})">Limpar dados</button>
  <p class="mut" style="margin-top:20px">Seus dados ficam salvos na sua conta e neste aparelho. Exporte um backup de vez em quando.</p>`}
 function setLang(c){localStorage.setItem("blackcat-lang",c);if(S.user){S.user.lang=c;save()}setTimeout(()=>location.reload(),350)}
@@ -430,7 +430,7 @@ function saveSession(s){SESSION=s;if(s)localStorage.setItem("studyos-session",JS
 async function authFetch(path,body,token){let r;try{r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1"+path,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+(token||CFG.key),"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){throw new Error("Sem internet. Confira sua conexão e tente de novo.")}
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(authErr(d,r.status));return d}
 function authErr(d,st){const m=(d.msg||d.message||d.error_description||d.error||"")+"";
- if(/invalid login|invalid credentials/i.test(m))return"E-mail ou senha incorretos.";
+ if(/invalid login|invalid credentials/i.test(m))return"Usuário ou senha incorretos.";
  if(/already registered|already exists|user already/i.test(m))return"Esse e-mail já tem conta. Toque em Entrar.";
  if(/password.*(short|least|characters)/i.test(m))return"A senha é muito curta. Use pelo menos 6 caracteres.";
  if(/limite de contas|3 contas/i.test(m))return"O limite de 3 contas foi atingido.";
@@ -475,92 +475,115 @@ const MATERIAS=["Matemática","Português","Física","Química","Biologia","Hist
 function seed(profile,subjects){const s=blank();s.user={formula:"simple",tw:Array.from({length:profile.periods},()=>1),countPending:false,vq:1,...profile};
  s.subjects=subjects.map(n=>{const o={id:uid(),name:n,teacher:""};o._h=hOf(o);o._u=Date.now();return o});
  s.user._h=hOf(s.user);s.user._u=Date.now();s.known=s.subjects.map(x=>"subjects:"+x.id);s.q=["user:me",...s.known];return s}
-function renderAuth(mode,msg){$("#nav").innerHTML="";
- $("#app").innerHTML=mode==="register"?registerHtml():loginHtml(msg);
+let authMode="login";
+function renderAuth(mode,msg,push=true){authMode=mode;$("#nav").innerHTML="";
+ if(push&&!SESSION){const st={auth:mode};if(history.state?.auth!==mode)history.pushState(st,"",location.pathname+location.search+"#"+mode)}
+ $("#app").innerHTML=mode==="register"?registerHtml():mode==="complete"?completeHtml():loginHtml(msg);
  const side=document.querySelector(".auth-side");if(side)side.addEventListener("pointermove",e=>{const r=side.getBoundingClientRect();side.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");side.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%")});
- if(mode==="register")wireRegister();else wireLogin()}
+ if(mode==="register"||mode==="complete")wireRegister(mode==="complete");else wireLogin()}
+addEventListener("popstate",e=>{if(SESSION)return;renderAuth(e.state?.auth==="register"?"register":"login",null,false)});
 function authSide(active){return`<aside class="auth-side"><span class="orb a"></span><span class="orb b"></span><span class="orb c"></span><div class="auth-brand"><span class="auth-mark">●</span>Blackcat</div><h2>Seus estudos,<br>sem bagunça.</h2><p>Notas, tarefas e agenda em um lugar só, do seu jeito.</p><div class="auth-steps"><div class="auth-step ${active===1?"on":""}"><b>1</b><span>Entre na sua conta</span></div><div class="auth-step ${active===2?"on":""}"><b>2</b><span>Monte suas matérias</span></div><div class="auth-step"><b>3</b><span>Acompanhe seu progresso</span></div></div></aside>`}
 function loginHtml(msg){return`<div class="auth">${authSide(1)}<main class="auth-main"><div class="auth-box"><h1>Bem-vindo de volta</h1><p class="sub">Entre para continuar de onde parou.</p>
  <div class="card"><button class="btn auth-google" id="li-google"><span style="font-weight:800">G</span> Continuar com Google</button><div class="auth-or">ou</div>
- <label for="li-email">E-mail</label><input id="li-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com">
+ <label for="li-email">Usuário ou e-mail</label><input id="li-email" autocomplete="username" placeholder="Usuário ou e-mail">
  <label for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" data-show="li-pass" aria-label="Mostrar senha">Mostrar</button></div>
  <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button>
  <div style="text-align:center"><button class="link" id="li-forgot">Esqueci minha senha</button></div></div>
  <p class="auth-foot">Ainda não tem conta? <button class="link" id="li-reg">Criar conta</button></p></div></main></div>`}
-function registerHtml(){return`<div class="auth">${authSide(2)}<main class="auth-main"><div class="auth-box"><h1>Criar sua conta</h1><p class="sub">Leva menos de um minuto.</p>
+function registerHtml(complete){const cu=S.user||{};return`<div class="auth">${authSide(2)}<main class="auth-main"><div class="auth-box"><h1>Criar sua conta</h1><p class="sub">Leva menos de um minuto.</p>
  <div class="card">
  <p class="sec">Você</p>
- <label for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Primeiro nome">
- <label for="rg-email">E-mail</label><input id="rg-email" type="email" autocomplete="email" inputmode="email">
- <label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div>
- <p class="mut" style="margin-top:8px;font-size:12px">Pelo menos 6 caracteres, com 1 número e 1 letra maiúscula.</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>
+ <label for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Primeiro nome" value="${complete?esc(cu.name&&!cu.name.includes("@")?cu.name:""):""}">
+ <label for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" maxlength="12" placeholder="ex.: lucas16" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><p class="mut" style="margin-top:8px;font-size:12px">De 4 a 12 letras minúsculas ou números, sem espaços nem símbolos. É único, ninguém mais pode usar o mesmo.</p>
+ <label for="rg-email">E-mail</label><input id="rg-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" value="${complete?esc(SESSION?.user?.email||""):""}" ${complete?"disabled":""}>
+ ${complete?"":`<label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div>
+ <p class="mut" style="margin-top:8px;font-size:12px">Pelo menos 6 caracteres, com 1 número e 1 letra maiúscula.</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>`}
  <p class="sec">Sua escola</p>
- <label for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization">
- <label for="rg-year">Ano escolar</label><input id="rg-year" placeholder="Ex.: 2º ano do ensino médio">
+ <label for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization" value="${complete?esc(cu.school||""):""}">
+ <label for="rg-year">Ano escolar</label><input id="rg-year" placeholder="Ex.: 2º ano do ensino médio" value="${complete?esc(cu.year||""):""}">
  <label>Na sua escola são bimestres ou trimestres?</label>
  <div class="seg" role="radiogroup" aria-label="Período letivo">
-  <label><input type="radio" name="rg-periods" value="3" checked><span>Trimestre<br><small>3 períodos</small></span></label>
-  <label><input type="radio" name="rg-periods" value="4"><span>Bimestre<br><small>4 períodos</small></span></label></div>
- <label for="rg-min">Média mínima para aprovar</label><input id="rg-min" type="number" step="0.1" min="0" max="10" value="6">
+  <label><input type="radio" name="rg-periods" value="3" ${!complete||cu.periods!==4?"checked":""}><span>Trimestre<br><small>3 períodos</small></span></label>
+  <label><input type="radio" name="rg-periods" value="4" ${complete&&cu.periods===4?"checked":""}><span>Bimestre<br><small>4 períodos</small></span></label></div>
+ <label for="rg-min">Média mínima para aprovar</label><input id="rg-min" type="number" step="0.1" min="0" max="10" value="${complete&&cu.min!=null?cu.min:6}">
  <p class="sec">Suas matérias</p><p class="mut" style="margin:0 0 4px;font-size:14px">Toque nas que você tem. Dá pra mudar depois.</p>
- <div class="subj">${MATERIAS.map(m=>`<label><input type="checkbox" class="rg-subj" value="${esc(m)}"><span>${esc(m)}</span></label>`).join("")}</div>
+ <div class="subj">${MATERIAS.map(m=>`<label><input type="checkbox" class="rg-subj" value="${esc(m)}" ${complete&&S.subjects.some(s=>s.name===m)?"checked":""}><span>${esc(m)}</span></label>`).join("")}</div>
  <label for="rg-custom">Outra matéria</label>
  <div class="row"><input id="rg-custom" placeholder="Nome da matéria" style="flex:1"><button class="btn g" id="rg-add" type="button" style="width:auto;margin:0">Adicionar</button></div>
  <div class="customs" id="rg-customs"></div>
  <p class="err" id="rg-err" role="alert"></p><button class="btn" id="rg-go">Criar conta</button></div>
- <p class="auth-foot">Já tem conta? <button class="link" id="rg-back">Entrar</button></p></div></main></div>`}
+ ${complete?`<p class="auth-foot"><button class="link" id="rg-back">Sair</button></p>`:`<p class="auth-foot">Já tem conta? <button class="link" id="rg-back">Entrar</button></p>`}</div></main></div>`}
+function completeHtml(){const u=S.user||{};return registerHtml(true).replace("Criar sua conta","Complete seu cadastro").replace("Leva menos de um minuto.","Falta pouco: complete suas informações para entrar.").replace('id="rg-go">Criar conta','id="rg-go">Salvar e entrar')}
 function wireShow(scope){scope.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.show);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Mostrar":"Ocultar"})}
 function wireLogin(){wireShow(document);
  $("#li-reg").onclick=()=>renderAuth("register");
  const gb=$("#li-google");if(gb)gb.onclick=()=>{location.href=CFG.url.replace(/\/$/,"")+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname)};
- $("#li-forgot").onclick=async()=>{const email=$("#li-email").value.trim(),err=$("#li-err");
-  if(!email){err.textContent="Digite seu e-mail primeiro.";return}
+ $("#li-forgot").onclick=async()=>{let email=$("#li-email").value.trim(),err=$("#li-err");
+  if(!email||!email.includes("@")){err.textContent="Digite seu e-mail primeiro.";return}
   try{await authFetch("/recover",{email});err.className="ok";err.textContent="Enviamos um link para redefinir a senha. Veja seu e-mail."}catch(e){err.className="err";err.textContent=e.message}};
- const go=async()=>{const email=$("#li-email").value.trim(),pass=$("#li-pass").value,err=$("#li-err"),btn=$("#li-go");
-  if(!email||!pass){err.textContent="Digite e-mail e senha.";return}
+ const go=async()=>{let email=$("#li-email").value.trim(),pass=$("#li-pass").value,err=$("#li-err"),btn=$("#li-go");
+  if(!email||!pass){err.textContent="Digite usuário ou e-mail e senha.";return}
   btn.disabled=true;btn.textContent="Entrando…";
-  try{const d=await authFetch("/token?grant_type=password",{email,password:pass});saveSession(sessionFrom(d));await enterApp()}
+  try{if(!email.includes("@")){const r=await fetch(CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/resolve_username",{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify({p_username:email})});const em=await r.json().catch(()=>null);if(!em)throw new Error("Usuário ou senha incorretos.");email=em}
+   const d=await authFetch("/token?grant_type=password",{email,password:pass});saveSession(sessionFrom(d));await enterApp()}
   catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Entrar"}};
  $("#li-go").onclick=go;
  $("#li-pass").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
-function wireRegister(){wireShow(document);const customs=[];
+function wireRegister(complete){wireShow(document);const customs=complete?S.subjects.map(s=>s.name).filter(n=>!MATERIAS.includes(n)):[];
  const drawCustoms=()=>{$("#rg-customs").innerHTML=customs.map((c,i)=>`<div class="row"><span>${esc(c)}</span><button class="ic" data-rm="${i}" aria-label="Remover ${esc(c)}">✕</button></div>`).join("");
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{customs.splice(+b.dataset.rm,1);drawCustoms()})};
+ if(complete)drawCustoms();
  const addCustom=()=>{const v=$("#rg-custom").value.trim();if(!v)return;
   if(!customs.some(c=>c.toLowerCase()===v.toLowerCase()))customs.push(v);$("#rg-custom").value="";drawCustoms()};
  $("#rg-add").onclick=addCustom;
  $("#rg-custom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustom()}});
- $("#rg-back").onclick=()=>renderAuth("login");
+ $("#rg-back").onclick=()=>complete?logout():history.back();
  $("#rg-go").onclick=async()=>{const err=$("#rg-err"),btn=$("#rg-go");
-  const name=$("#rg-name").value.trim().split(/\s+/)[0],email=$("#rg-email").value.trim(),pass=$("#rg-pass").value,pass2=$("#rg-pass2").value;
+  const name=$("#rg-name").value.trim().split(/\s+/)[0],username=$("#rg-user").value.trim(),email=$("#rg-email").value.trim(),pass=complete?"":$("#rg-pass").value,pass2=complete?"":$("#rg-pass2").value;
   const school=$("#rg-school").value.trim(),year=$("#rg-year").value.trim(),per=+$('input[name="rg-periods"]:checked').value,min=num($("#rg-min").value);
   const subjects=[...document.querySelectorAll(".rg-subj:checked")].map(x=>x.value).concat(customs);
   if(!name)return err.textContent="Digite seu nome.";
+  if(!/^[a-z0-9]{4,12}$/.test(username))return err.textContent="O usuário precisa ter de 4 a 12 letras minúsculas ou números, sem maiúsculas, espaços ou símbolos.";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent="Digite um e-mail válido.";
-  if(pass.length<6||!/[0-9]/.test(pass)||!/[A-Z]/.test(pass))return err.textContent="A senha precisa ter pelo menos 6 caracteres, 1 número e 1 letra maiúscula.";
-  if(pass!==pass2)return err.textContent="As senhas não são iguais.";
+  if(!complete&&pass.length<6||!/[0-9]/.test(pass)||!/[A-Z]/.test(pass))return err.textContent="A senha precisa ter pelo menos 6 caracteres, 1 número e 1 letra maiúscula.";
+  if(!complete&&pass!==pass2)return err.textContent="As senhas não são iguais.";
   if(!school)return err.textContent="Digite o nome da sua escola.";
   if(min==null||min<0||min>10)return err.textContent="A média mínima deve estar entre 0 e 10.";
   if(!subjects.length)return err.textContent="Marque pelo menos uma matéria.";
-  btn.disabled=true;btn.textContent="Criando conta…";
-  try{let d=await authFetch("/signup",{email,password:pass,data:{name}});
-   let s=sessionFrom(d);
-   if(!s){try{d=await authFetch("/token?grant_type=password",{email,password:pass});s=sessionFrom(d)}catch(e){}}
-   if(!s){renderAuth("login","Conta criada. Confirme seu e-mail e depois entre.");return}
-   saveSession(s);
-   S=seed({name,school,year,min,periods:per},subjects);view={p:"home"};
-   await DB.set(S,stateKey());render();sync()}
-  catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Criar conta"}}}
+  btn.disabled=true;btn.textContent=complete?"Salvando…":"Criando conta…";
+  try{
+   if(!complete){let d=await authFetch("/signup",{email,password:pass,data:{name}});
+    let s=sessionFrom(d);
+    if(!s){try{d=await authFetch("/token?grant_type=password",{email,password:pass});s=sessionFrom(d)}catch(e){}}
+    if(!s){renderAuth("login","Conta criada. Confirme seu e-mail e depois entre.");return}
+    saveSession(s)}
+   try{await rpc("claim_username",{p_username:username})}
+   catch(e){if(!complete){try{await authFetch("/logout",{},SESSION.access_token)}catch(_){} saveSession(null)}
+    err.textContent="Esse usuário já está em uso. Escolha outro.";btn.disabled=false;btn.textContent=complete?"Salvar e entrar":"Criar conta";return}
+   if(complete){const have=new Set(S.subjects.map(s=>s.name));
+    subjects.filter(n=>!have.has(n)).forEach(n=>S.subjects.push({id:uid(),name:n,teacher:""}));
+    S.user={...S.user,name,username,school,year,min,periods:per,complete:true,
+     tw:Array.from({length:per},(_,i)=>(S.user.tw||[])[i]||1),vq:Math.min(S.user.vq||1,per)}}
+   else S=seed({name,username,school,year,min,periods:per,complete:true},subjects);
+   view={p:"home"};history.replaceState({auth:"login"},"",location.pathname+location.search);
+   await DB.set(S,stateKey());save();render();sync()}
+  catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent=complete?"Salvar e entrar":"Criar conta"}}}
 async function enterApp(){await ensureFresh();
  const d=await DB.get(stateKey()).catch(()=>null);
  S=d&&d.v===4?{...blank(),...d}:blank();view={p:"home"};
  if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><div class="logo">●</div><h1>Blackcat</h1><p class="sub">Carregando seus dados…</p></div>`}
  await sync();
- if(!S.user){S=seed({name:(SESSION.user.email||"").split("@")[0],school:"",year:"",min:6,periods:3},[]);await DB.set(S,stateKey());render();setup(true);sync()}
- else{if(S.user.lang&&localStorage.getItem("blackcat-lang-v2")&&localStorage.getItem("blackcat-lang")!==S.user.lang){localStorage.setItem("blackcat-lang",S.user.lang);location.reload();return}render()}}
+ let uname=null;try{uname=await rpc("my_username",{})}catch(e){}
+ if(S.user&&uname&&S.user.username!==uname){S.user.username=uname;save(false)}
+ const profOk=S.user&&S.user.complete&&S.user.username&&S.user.name&&S.user.school&&S.subjects.length;
+ if(!profOk){if(!S.user)S=seed({name:"",school:"",year:"",min:6,periods:3},[]);
+   if(uname)S.user.username=uname;
+   await DB.set(S,stateKey());renderAuth("complete",null,false);return}
+ if(S.user.lang&&localStorage.getItem("blackcat-lang-v2")&&localStorage.getItem("blackcat-lang")!==S.user.lang){localStorage.setItem("blackcat-lang",S.user.lang);location.reload();return}
+ render()}
 async function logout(){const key=stateKey();
  try{if(SESSION)await authFetch("/logout",{},SESSION.access_token)}catch(e){}
- saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"home"};renderAuth("login")}
+ saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"home"};history.replaceState({auth:"login"},"",location.pathname+location.search+"#login");renderAuth("login",null,false)}
 
 /* ===== Deslizar da direita para a esquerda = excluir ===== */
 let sx=0,sy=0,sc=null,dx=0,lk=null;
@@ -585,7 +608,7 @@ addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>
  if(hp.get("access_token")){history.replaceState(null,"",location.pathname);
   try{const r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1/user",{headers:{apikey:CFG.key,Authorization:"Bearer "+hp.get("access_token")}});
    const u=await r.json();saveSession({access_token:hp.get("access_token"),refresh_token:hp.get("refresh_token"),expires_at:Date.now()+(+hp.get("expires_in")||3600)*1000,user:{id:u.id,email:u.email}})}catch(e){}}
- if(SESSION){await enterApp()}else renderAuth("login")})().catch(()=>renderAuth("login"));
+ if(SESSION){await enterApp()}else{const m=location.hash==="#register"?"register":"login";history.replaceState({auth:m},"",location.pathname+location.search+"#"+m);renderAuth(m,null,false)}})().catch(()=>renderAuth("login",null,false));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
 </script>
 <script src="i18n.js"></script>
