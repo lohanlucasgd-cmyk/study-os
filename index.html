@@ -494,6 +494,7 @@ body:has(.auth){background:#000}
 /* ===== App no estilo do login ===== */
 html,body{background:#000!important}
 body:before{display:none!important}
+body:not(:has(.auth)) #bc-bg{display:none}
 body,body button,body input,body select,body textarea,body h1,body h2,body h3{font-family:"Urbanist",-apple-system,"Helvetica Neue",Arial,sans-serif!important}
 #app{position:relative;z-index:1}
 #app:not(:has(.auth))>*{animation:bc-in .45s cubic-bezier(.22,1,.36,1) backwards}
@@ -508,6 +509,17 @@ body:not(:has(.auth)) :is(input:not([type=checkbox]):not([type=radio]),select,te
 body:not(:has(.auth)) :is(input,select,textarea):focus{border-color:#fff!important}
 #app:not(:has(.auth)) .btn~.btn:not(.danger){background:#0e0e0e!important;color:#fff!important;border:1px solid #4a4a4a!important}
 #nav button{transition:color .2s,background-color .2s,scale .15s}
+
+/* ===== Senhas ===== */
+.auth.auth .pw{position:relative}
+body .auth.auth .pw input{padding-right:52px!important;line-height:normal}
+body .auth.auth .pw input[type=password]{font-family:Arial,Helvetica,sans-serif!important;font-size:18px!important;letter-spacing:.16em}
+body .auth.auth .pw input[type=password]::placeholder{font-family:"Urbanist",sans-serif!important;font-size:max(15px,calc(var(--u)*62))!important;letter-spacing:0}
+body .auth.auth #li-pass::placeholder{font-family:Arial,sans-serif!important;font-size:18px!important;letter-spacing:.16em}
+.auth.auth .pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;margin:0;padding:9px;border:0;background:none;color:#8f8f8f;cursor:pointer}
+.auth .eye:hover,.auth .eye:focus-visible,.auth .eye[aria-pressed=true]{color:#fff}
+.auth .eye svg{width:22px;height:22px;display:block}
+.auth .eye[aria-pressed=true] .slash{display:none}
 </style>
 </head>
 <body>
@@ -784,7 +796,7 @@ addEventListener("popstate",e=>{if(SESSION)return;renderAuth(e.state?.auth==="re
 function loginHtml(msg){return`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title login"><span>Suas notas,</span><span>sem a</span><span>bagunça.</span></h1>
  <div class="card">
  <div class="field"><label class="sr-only" for="li-user">Usuário</label><input id="li-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Seu usuário"></div>
- <div class="field"><label class="sr-only" for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password" placeholder="•••••••••"></div></div>
+ <div class="field"><label class="sr-only" for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password" placeholder="•••••••••"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
  <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button></div>
  <p class="auth-foot"><span>Novo aqui?</span> <button class="link" id="li-reg">Registre-se grátis!</button></p>
  <p class="auth-legal">Você reconhece que leu e concorda com nossos<br><span>Termos de Serviço</span> e nossa <a href="privacidade.html">Política de Privacidade</a>.</p></div></main></div>`}
@@ -795,8 +807,8 @@ function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4
   <div class="field"><label class="sr-only" for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Crie um usuário" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><ul class="req" id="rg-user-req" style="display:none"><li id="rq-user-len">De 4 a 12 caracteres</li><li id="rq-user-chars">Só letras minúsculas e números</li><li id="rq-user-free">Usuário disponível</li></ul><p class="ferr" id="rg-user-err" role="alert"></p></div>
   <div class="field"><label class="sr-only" for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization" placeholder="Nome da sua escola" value="${complete?esc(cu.school||""):""}"></div>
  </div>
- <div class="field"><label class="sr-only" for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password" placeholder="Senha"></div><ul class="req" id="rg-pass-req" style="display:none"><li id="rq-pass-len">Mínimo de 6 caracteres</li><li id="rq-pass-num">Precisa de um número</li><li id="rq-pass-up">Precisa de uma letra maiúscula</li></ul></div>
- <div class="field"><label class="sr-only" for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password" placeholder="Confirmar senha"></div><ul class="req" id="rg-pass2-req" style="display:none"><li id="rq-pass-match">As senhas são iguais</li></ul></div>
+ <div class="field"><label class="sr-only" for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password" placeholder="Senha"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div><ul class="req" id="rg-pass-req" style="display:none"><li id="rq-pass-len">Mínimo de 6 caracteres</li><li id="rq-pass-num">Precisa de um número</li><li id="rq-pass-up">Precisa de uma letra maiúscula</li></ul></div>
+ <div class="field"><label class="sr-only" for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password" placeholder="Confirmar senha"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div><ul class="req" id="rg-pass2-req" style="display:none"><li id="rq-pass-match">As senhas são iguais</li></ul></div>
  <input id="rg-year" type="hidden" value="${complete?esc(cu.year||""):""}">
  <fieldset class="grading" style="border:0;padding:0"><legend class="grading-title">Período de notas:</legend>
   <div class="period-radios" role="radiogroup" aria-label="Período letivo">
@@ -926,24 +938,37 @@ addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
 </script>
 <script>
-/* Fundo: fitas de linhas finas em movimento */
+/* Fundo do login/registro: malha de pontos com ondas, ligações e pulsos */
 (()=>{const c=document.createElement("canvas");c.id="bc-bg";c.setAttribute("aria-hidden","true");document.body.prepend(c);
-const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)");let w,h,last=0,mx=.5,tx=.5;
+const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)");let w,h,mx=-999,my=-999,px=-999,py=-999,last=0,next=0,pulses=[];
 const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0};
 addEventListener("resize",size);size();
-addEventListener("pointermove",e=>{tx=e.clientX/w},{passive:true});
-const ribbon=(t,base,amp,phase,n,alpha)=>{for(let k=0;k<n;k++){const q=k/(n-1);x.beginPath();
- for(let i=-20;i<=w+20;i+=12){const u=i/w*6.283;
-  const y=h*base+Math.sin(u*.8+t*.22+phase+q*1.7)*h*amp+Math.sin(u*1.7-t*.31+q*3.1+mx*1.5)*h*amp*.45+(q-.5)*h*.2*Math.sin(u*.6+t*.17+phase);
-  i<0?x.moveTo(i,y):x.lineTo(i,y)}
- x.globalAlpha=alpha*Math.sin(Math.PI*(q*.9+.05));x.stroke()}};
+addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY},{passive:true});
+addEventListener("pointerdown",e=>{mx=e.clientX;my=e.clientY;pulses.push({x:mx,y:my,t:performance.now()})},{passive:true});
+addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")mx=my=-999});
+document.addEventListener("pointerleave",()=>{mx=my=-999});
 const draw=now=>{requestAnimationFrame(draw);
- if(now-last<33||(still.matches&&last))return;last=now;mx+=(tx-mx)*.04;
- const t=still.matches?0:now/1000,n=w<600?26:40,dim=document.querySelector(".auth")?1:.55;
- x.clearRect(0,0,w,h);x.strokeStyle="#fff";x.lineWidth=.8;
- ribbon(t,.82,.11,0,n,.3*dim);ribbon(t*.8,w<600?.05:.14,w<600?.035:.08,2.4,Math.round(n*.7),(w<600?.11:.17)*dim)};
+ if(!document.querySelector(".auth")||now-last<33||(still.matches&&last))return;last=now;
+ const t=still.matches?0:now/1000,g=w<600?24:28;px+=(mx-px)*.14;py+=(my-py)*.14;
+ if(!still.matches&&now>next){next=now+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:now})}
+ pulses=pulses.filter(p=>now-p.t<3000);x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle="#fff";x.lineWidth=.7;
+ const close=[];
+ for(let y=(h%g)/2;y<h;y+=g)for(let i=(w%g)/2;i<w;i+=g){
+  const wave=Math.max(0,Math.sin(i*.007+y*.01-t*.9)*Math.sin(i*.004-y*.003+t*.45));
+  let ring=0;for(const p of pulses){const age=(now-p.t)/1000,d=Math.hypot(i-p.x,y-p.y)-age*190;if(Math.abs(d)<36)ring+=(1-Math.abs(d)/36)*(1-age/3)}
+  const near=Math.max(0,1-Math.hypot(i-px,y-py)/160);
+  const edge=Math.min(1,.25+Math.hypot((i-w/2)/(w*.5),(y-h/2)/(h*.6))*.7);
+  const X=i+(px-i)*near*.12,Y=y+(py-y)*near*.12-wave*6;
+  x.globalAlpha=Math.min(.85,(.11+wave*.45+ring*.55)*edge+near*.5);
+  x.beginPath();x.arc(X,Y,.9+wave*.8+ring*1.1+near,0,6.2832);x.fill();
+  if(near>.25)close.push([X,Y,near])}
+ for(const [X,Y,n] of close){x.globalAlpha=n*.28;x.beginPath();x.moveTo(X,Y);x.lineTo(px,py);x.stroke()}};
 requestAnimationFrame(draw)})();
+/* Olhinho das senhas */
+document.addEventListener("click",e=>{const b=e.target.closest(".eye");if(!b)return;const i=b.parentElement.querySelector("input"),on=i.type==="password";
+ i.type=on?"text":"password";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Hide password":"Show password")});
 </script>
+
 
 <script src="i18n.js"></script>
 </body>
