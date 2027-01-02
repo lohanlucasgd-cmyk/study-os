@@ -488,9 +488,26 @@ body:has(.auth):before,body:has(.auth) nav{display:none!important}
 body:has(.auth){background:#000}
 .auth.auth{background:transparent}
 .auth.auth:before,.auth.auth:after{display:none}
-#bc-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
-body:has(.auth) #bc-bg{display:block}
-body:has(.auth) #app{position:relative;z-index:1}
+#bc-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+
+/* ===== App no estilo do login ===== */
+html,body{background:#000!important}
+body:before{display:none!important}
+body,body button,body input,body select,body textarea,body h1,body h2,body h3{font-family:"Urbanist",-apple-system,"Helvetica Neue",Arial,sans-serif!important}
+#app{position:relative;z-index:1}
+#app:not(:has(.auth))>*{animation:bc-in .45s cubic-bezier(.22,1,.36,1) backwards}
+body h1{font-weight:500!important;letter-spacing:-.01em!important}
+body h2{font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important}
+#app:not(:has(.auth)) .card{background:rgba(13,13,13,.82)!important;border:1px solid #333!important;border-radius:20px!important;box-shadow:none!important;backdrop-filter:blur(10px);transition:border-color .2s,translate .2s}
+#app:not(:has(.auth)) .card.item:hover{border-color:#a7a7a7!important;translate:0 -2px}
+#app:not(:has(.auth)) .btn{border-radius:13px!important;font-weight:700!important;transition:scale .15s,opacity .2s}
+#app:not(:has(.auth)) .btn:not(.sec):not(.ghost):not(.danger):not(.sm){background:#fff;color:#000;border-color:#fff}
+.btn:active,nav button:active,.card.item:active{scale:.97}
+body:not(:has(.auth)) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#0e0e0e!important;border:1px solid #4a4a4a!important;border-radius:13px!important}
+body:not(:has(.auth)) :is(input,select,textarea):focus{border-color:#fff!important}
+#app:not(:has(.auth)) .btn~.btn:not(.danger){background:#0e0e0e!important;color:#fff!important;border:1px solid #4a4a4a!important}
+#nav button{transition:color .2s,background-color .2s,scale .15s}
 </style>
 </head>
 <body>
@@ -909,26 +926,25 @@ addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
 </script>
 <script>
-/* Malha de pontos animada das telas de login e registro */
+/* Fundo: fitas de linhas finas em movimento */
 (()=>{const c=document.createElement("canvas");c.id="bc-bg";c.setAttribute("aria-hidden","true");document.body.prepend(c);
-const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)");let w,h,mx=-999,my=-999,px=-999,py=-999,last=0;
+const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)");let w,h,last=0,mx=.5,tx=.5;
 const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0};
 addEventListener("resize",size);size();
-addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY},{passive:true});
-addEventListener("pointerdown",e=>{mx=e.clientX;my=e.clientY},{passive:true});
-addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")mx=my=-999});
-document.addEventListener("pointerleave",()=>{mx=my=-999});
+addEventListener("pointermove",e=>{tx=e.clientX/w},{passive:true});
+const ribbon=(t,base,amp,phase,n,alpha)=>{for(let k=0;k<n;k++){const q=k/(n-1);x.beginPath();
+ for(let i=-20;i<=w+20;i+=12){const u=i/w*6.283;
+  const y=h*base+Math.sin(u*.8+t*.22+phase+q*1.7)*h*amp+Math.sin(u*1.7-t*.31+q*3.1+mx*1.5)*h*amp*.45+(q-.5)*h*.2*Math.sin(u*.6+t*.17+phase);
+  i<0?x.moveTo(i,y):x.lineTo(i,y)}
+ x.globalAlpha=alpha*Math.sin(Math.PI*(q*.9+.05));x.stroke()}};
 const draw=now=>{requestAnimationFrame(draw);
- if(!document.querySelector(".auth")||now-last<33||(still.matches&&last))return;last=now;
- const t=still.matches?0:now/1000,g=26;px+=(mx-px)*.12;py+=(my-py)*.12;x.clearRect(0,0,w,h);x.fillStyle="#fff";
- for(let y=(h%g)/2;y<h;y+=g)for(let i=(w%g)/2;i<w;i+=g){
-  const wave=Math.max(0,Math.sin(i*.006+y*.009-t*.7)*Math.sin(i*.004-y*.003+t*.35));
-  const near=Math.max(0,1-Math.hypot(i-px,y-py)/170);
-  const edge=Math.min(1,.25+Math.hypot((i-w/2)/(w*.5),(y-h/2)/(h*.6))*.7);
-  x.globalAlpha=Math.min(.75,(.09+wave*.38)*edge+near*near*.5);
-  x.beginPath();x.arc(i,y,.9+wave*.7+near*.9,0,6.2832);x.fill()}};
+ if(now-last<33||(still.matches&&last))return;last=now;mx+=(tx-mx)*.04;
+ const t=still.matches?0:now/1000,n=w<600?26:40,dim=document.querySelector(".auth")?1:.55;
+ x.clearRect(0,0,w,h);x.strokeStyle="#fff";x.lineWidth=.8;
+ ribbon(t,.82,.11,0,n,.3*dim);ribbon(t*.8,w<600?.05:.14,w<600?.035:.08,2.4,Math.round(n*.7),(w<600?.11:.17)*dim)};
 requestAnimationFrame(draw)})();
 </script>
+
 <script src="i18n.js"></script>
 </body>
 </html>
