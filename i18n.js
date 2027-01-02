@@ -21,6 +21,10 @@ Object.assign(D.es,{"Sua sessão expirou. Entre de novo.":"Tu sesión expiró. I
 if(!localStorage.getItem("blackcat-lang-v2")){localStorage.setItem("blackcat-lang","en");localStorage.setItem("blackcat-lang-v2","1")}
 let lang=localStorage.getItem("blackcat-lang")||"en";
 if(!["en","pt","es"].includes(lang))lang="en";
+Object.assign(D.en,{"Precisa ter 6 caracteres, um número e uma letra maiúscula. Crie uma senha para entrar depois com seu usuário ou e-mail.":"It needs 6 characters, a number and an uppercase letter. Create a password to sign in later with your username or email."});
+Object.assign(D.es,{"Precisa ter 6 caracteres, um número e uma letra maiúscula. Crie uma senha para entrar depois com seu usuário ou e-mail.":"Necesita 6 caracteres, un número y una letra mayúscula. Crea una contraseña para entrar después con tu usuario o correo."});
+PATS.en.push([/^Não foi possível definir sua senha\. /,"Couldn't set your password. "],[/ Confira e tente de novo\.$/," Check and try again."],[/Sem internet\. Confira sua conexão e tente de novo\./,"No internet. Check your connection and try again."],[/A senha é muito curta\. Precisa ter 6 caracteres\./,"Password is too short. It needs 6 characters."],[/Sua sessão expirou\. Entre de novo\./,"Your session expired. Sign in again."],[/Confira os dados e tente de novo\./,"Check your details and try again."],[/Algo deu errado\. Tente de novo\./,"Something went wrong. Try again."]);
+PATS.es.push([/^Não foi possível definir sua senha\. /,"No se pudo definir tu contraseña. "],[/ Confira e tente de novo\.$/," Revisa e inténtalo de nuevo."],[/Sem internet\. Confira sua conexão e tente de novo\./,"Sin internet. Revisa tu conexión e inténtalo de nuevo."],[/A senha é muito curta\. Precisa ter 6 caracteres\./,"La contraseña es muy corta. Necesita 6 caracteres."],[/Sua sessão expirou\. Entre de novo\./,"Tu sesión expiró. Inicia sesión de nuevo."],[/Confira os dados e tente de novo\./,"Revisa los datos e inténtalo de nuevo."],[/Algo deu errado\. Tente de novo\./,"Algo salió mal. Inténtalo de nuevo."]);
 document.documentElement.lang={en:"en",pt:"pt-BR",es:"es"}[lang];
 function tr(root){
  if(lang==="pt")return;

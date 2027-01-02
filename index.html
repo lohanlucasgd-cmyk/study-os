@@ -427,8 +427,11 @@ function touch(){const now=Date.now(),mark=k=>{if(!S.q.includes(k))S.q.push(k)};
  S.known.forEach(k=>{if(!cur.has(k)){const[kind,id]=kid(k);S.del=S.del.filter(d=>!(d.k===kind&&d.id===id));S.del.push({k:kind,id,t:now});mark(k)}});
  S.known=[...cur]}
 function saveSession(s){SESSION=s;if(s)localStorage.setItem("studyos-session",JSON.stringify(s));else localStorage.removeItem("studyos-session")}
-async function authFetch(path,body,token){let r;try{r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1"+path,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+(token||CFG.key),"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){const x=new Error("Sem internet. Confira sua conexão e tente de novo.");x.net=true;throw x}
+async function authFetch(path,body,token,method){let r;try{r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1"+path,{method:method||"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+(token||CFG.key),"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){const x=new Error("Sem internet. Confira sua conexão e tente de novo.");x.net=true;throw x}
  const d=await r.json().catch(()=>({}));if(!r.ok){const x=new Error(authErr(d,r.status));x.status=r.status;x.code=d.error_code||d.error||"";throw x}return d}
+async function setAccountPassword(pass){await ensureFresh();if(!SESSION)throw new Error("Sua sessão expirou. Entre de novo.");
+ try{await authFetch("/user",{password:pass},SESSION.access_token,"PUT")}
+ catch(e){if(e.status===401&&await refreshSession()&&SESSION){await authFetch("/user",{password:pass},SESSION.access_token,"PUT")}else throw e}}
 function authErr(d,st){const m=(d.msg||d.message||d.error_description||d.error||"")+"";
  if(/invalid login|invalid credentials/i.test(m))return"Usuário ou senha incorretos.";
  if(/already registered|already exists|user already/i.test(m))return"Esse e-mail já tem conta. Toque em Entrar.";
@@ -511,8 +514,8 @@ function registerHtml(complete){const cu=S.user||{};return`<div class="auth">${a
  <label for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Primeiro nome" value="${complete?esc(cu.name&&!cu.name.includes("@")?cu.name:""):""}">
  <label for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ex.: lucas16" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><p class="mut" style="margin-top:8px;font-size:12px">De 4 a 12 letras minúsculas ou números, sem espaços nem símbolos. É único, ninguém mais pode usar o mesmo.</p>
  <label for="rg-email">E-mail</label><input id="rg-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" value="${complete?esc(SESSION?.user?.email||""):""}" ${complete?"disabled":""}>
- ${complete?"":`<label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div>
- <p class="mut" style="margin-top:8px;font-size:12px">Precisa ter 6 caracteres, um número e uma letra maiúscula.</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>`}
+ <label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div>
+ <p class="mut" style="margin-top:8px;font-size:12px">Precisa ter 6 caracteres, um número e uma letra maiúscula.${complete?" Crie uma senha para entrar depois com seu usuário ou e-mail.":""}</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div>
  <p class="sec">Sua escola</p>
  <label for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization" value="${complete?esc(cu.school||""):""}">
  <label for="rg-year">Ano escolar</label><input id="rg-year" placeholder="Ex.: 2º ano do ensino médio" value="${complete?esc(cu.year||""):""}">
@@ -554,14 +557,14 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user");if
  $("#rg-custom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustom()}});
  $("#rg-back").onclick=()=>complete?logout():history.back();
  $("#rg-go").onclick=async()=>{const err=$("#rg-err"),btn=$("#rg-go");
-  const name=$("#rg-name").value.trim().split(/\s+/)[0],username=$("#rg-user").value.trim(),email=$("#rg-email").value.trim(),pass=complete?"":$("#rg-pass").value,pass2=complete?"":$("#rg-pass2").value;
+  const name=$("#rg-name").value.trim().split(/\s+/)[0],username=$("#rg-user").value.trim(),email=$("#rg-email").value.trim(),pass=$("#rg-pass").value,pass2=$("#rg-pass2").value;
   const school=$("#rg-school").value.trim(),year=$("#rg-year").value.trim(),per=+$('input[name="rg-periods"]:checked').value,min=num($("#rg-min").value);
   const subjects=[...document.querySelectorAll(".rg-subj:checked")].map(x=>x.value).concat(customs);
   if(!name)return err.textContent="Digite seu nome.";
   if(!/^[a-z0-9]{4,12}$/.test(username))return err.textContent="O usuário precisa ter de 4 a 12 letras minúsculas ou números, sem maiúsculas, espaços ou símbolos.";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err.textContent="Digite um e-mail válido.";
-  if(!complete&&(pass.length<6||!/[0-9]/.test(pass)||!/[A-Z]/.test(pass)))return err.textContent="A senha precisa ter 6 caracteres, um número e uma letra maiúscula.";
-  if(!complete&&pass!==pass2)return err.textContent="As senhas não são iguais.";
+  if(pass.length<6||!/[0-9]/.test(pass)||!/[A-Z]/.test(pass))return err.textContent="A senha precisa ter 6 caracteres, um número e uma letra maiúscula.";
+  if(pass!==pass2)return err.textContent="As senhas não são iguais.";
   if(!school)return err.textContent="Digite o nome da sua escola.";
   if(min==null||min<0||min>10)return err.textContent="A média mínima deve estar entre 0 e 10.";
   if(!subjects.length)return err.textContent="Marque pelo menos uma matéria.";
@@ -572,6 +575,7 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user");if
     if(!s){try{d=await authFetch("/token?grant_type=password",{email,password:pass});s=sessionFrom(d)}catch(e){}}
     if(!s){renderAuth("login","Conta criada. Confirme seu e-mail e depois entre.");return}
     saveSession(s);sessionDead=false}
+   if(complete){try{await setAccountPassword(pass)}catch(e){err.textContent="Não foi possível definir sua senha. "+e.message+" Confira e tente de novo.";btn.disabled=false;btn.textContent="Salvar e entrar";return}}
    try{await rpc("claim_username",{p_username:username})}
    catch(e){if(!complete){try{await authFetch("/logout",{},SESSION.access_token)}catch(_){} saveSession(null)}
     err.textContent="Esse usuário já está em uso. Escolha outro.";btn.disabled=false;btn.textContent=complete?"Salvar e entrar":"Criar conta";return}
