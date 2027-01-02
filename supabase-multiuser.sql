@@ -149,3 +149,15 @@ returns text language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.resolve_username(text) from public;
 grant execute on function public.resolve_username(text) to anon, authenticated;
+
+-- Correção sync (01/01/2027, correcao-sync.sql): edições/exclusões precisam
+-- gerar seq novo para chegar aos outros aparelhos.
+create or replace function public.bump_seq() returns trigger language plpgsql
+security definer set search_path = public as $$
+begin
+  new.seq := nextval(pg_get_serial_sequence('public.user_items','seq'));
+  return new;
+end $$;
+drop trigger if exists user_items_bump_seq on public.user_items;
+create trigger user_items_bump_seq before update on public.user_items
+  for each row execute function public.bump_seq();

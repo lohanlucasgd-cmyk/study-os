@@ -231,16 +231,31 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
 @keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-80px,90px) scale(.92)}}
 .auth-brand{display:none}
 body:has(.auth) nav{display:none!important}
+
+/* refino v15 */
+#app.pg>*{animation:rise .24s cubic-bezier(.2,.7,.2,1) both!important}#app.pg>*:nth-child(n){animation-delay:0s}
+.bar i,.trk i{animation:none}#app.pg .bar i,#app.pg .trk i{animation:grow .45s cubic-bezier(.2,.7,.2,1) both}
+body{background:#000}
+.hello{margin:14px 0 18px;font-size:28px!important}
+.hero{position:relative;padding:22px;border-radius:28px;background:#f4f4f5;color:#0a0a0b}
+.hero .mut{color:#55555c}.hero .num{font-size:76px;font-weight:650;line-height:1;letter-spacing:-.05em;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.hero>.btn{position:absolute;right:16px;top:16px;color:#0a0a0b!important;border:1px solid #c9c9cf!important;background:transparent!important}
+.stats{display:flex;justify-content:space-between;border-top:1px solid #d4d4d8;padding-top:12px}
+.per{display:flex;gap:8px;margin-top:12px}.per>div{flex:1}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
+.list{border:1px solid var(--line);border-radius:22px;overflow:hidden}.list .card{margin:0;border:0;border-radius:0;border-bottom:1px solid var(--line)}.list .card:last-child{border:0}
+@media(max-width:820px){.auth-side .orb,.auth-side:after{animation:none!important}.auth-side .orb{display:none}}
+@media(prefers-reduced-motion:reduce){*,#app.pg>*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app" class="pg"></div>
+<div id="app"></div>
 <nav><div id="nav"></div></nav>
 <script src="config.js"></script>
 <script>
 "use strict";
 /* ===== Armazenamento (IndexedDB, um registro com todo o estado) ===== */
-const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open("studyos",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+const DB={open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open("studyos",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>{this.p=null;rej(r.error)}}))},
 async get(k){const d=await this.open();return new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get(k||"state");q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})},
 async set(s,k){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(s,k||"state");t.oncomplete=res;t.onerror=()=>rej(t.error)})},
 async del(k){const d=await this.open();return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=res;t.onerror=res})}};
@@ -252,6 +267,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const $=(s,r=document)=>r.querySelector(s);
 const fmt=n=>n==null?"–":n.toFixed(1).replace(".",",");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const LOC=()=>({pt:"pt-BR",es:"es-ES"}[localStorage.getItem("blackcat-lang")]||"en-US");
 const dbr=d=>d?d.split("-").reverse().slice(0,2).join("/"):"";
 const subj=id=>S.subjects.find(s=>s.id===id);
 const sname=id=>subj(id)?.name||"Sem matéria";
@@ -317,6 +333,7 @@ function evalForm(sid,q,id){const e=S.evals.find(x=>x.id===id)||{type:"Prova",da
  form(id?"Editar nota":"Nova nota",[{k:"name",l:"Nome (ex.: Prova 1)",v:e.name},{k:"type",l:"Tipo",t:"select",o:["Prova","Trabalho","Atividade","Exercício","Apresentação","Participação","Recuperação","Outros"],v:e.type},{k:"score",l:"Nota de 0 a 10 (vazio = ainda sem nota)",v:e.score==null?"":String(e.score).replace(".",","),ph:"8,5"},{k:"date",l:"Data",t:"date",v:e.date}],
  o=>{const sc=num(o.score);if(!o.name)return"Informe o nome.";if(sc!=null&&(isNaN(sc)||sc<0||sc>10))return"A nota deve ficar entre 0 e 10.";const d={sid,q,name:o.name,type:o.type,score:sc,max:10,w:1,date:o.date};if(id)Object.assign(e,d);else S.evals.push({id:uid(),...d})},
  id?`<button class="btn d" style="width:100%;margin-top:10px" onclick="document.querySelector('.sheet').remove();delEval('${id}')">Excluir nota</button>`:"")}
+const delSubject=id=>confirmDo("Excluir a matéria "+esc(sname(id))+"?",()=>{S.evals=S.evals.filter(e=>e.sid!==id);S.subjects=S.subjects.filter(x=>x.id!==id);view={p:"notes"}});
 const delEval=id=>confirmDo("Excluir esta nota?",()=>{S.evals=S.evals.filter(e=>e.id!==id)});
 const delTask=id=>confirmDo("Excluir esta tarefa?",()=>{S.tasks=S.tasks.filter(t=>t.id!==id)});
 function choose(title,opts,cur,cb){const e=sheet(`<h1 style="font-size:22px;margin-bottom:12px">${title}</h1>${opts.map(([k,n])=>`<button class="btn ${String(k)===String(cur)?"":"g"}" data-k="${k}" style="width:100%;margin-top:8px">${n}</button>`).join("")}`);e.onclick=ev=>{const k=ev.target.dataset?.k;if(k===undefined&&ev.target!==e)return;e.remove();if(k!==undefined)cb(k)}}
@@ -331,8 +348,8 @@ function taskForm(id){const t=S.tasks.find(x=>x.id===id)||{status:"todo",subs:[]
  o=>{if(!o.title)return"Informe o título.";const old=t.subs||[];const subs=o.subs.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({t:x,d:!!old.find(z=>z.t===x&&z.d)}));
   const d={title:o.title,sid:o.sid,due:o.due,desc:o.desc,subs};if(id)Object.assign(t,d);else S.tasks.push({id:uid(),status:"todo",created:today(),...d})},
  id?`<button class="btn d" style="width:100%;margin-top:10px" onclick="document.querySelector('.sheet').remove();delTask('${id}')">Excluir tarefa</button>`:"")}
-function eventForm(date){form("Novo evento",[{k:"title",l:"Título",v:""},{k:"type",l:"Categoria",t:"select",o:["Prova","Trabalho","Entrega","Apresentação","Estudo","Reunião","Evento escolar"]},{k:"date",l:"Data",t:"date",v:date||today()},{k:"time",l:"Horário",t:"time"},{k:"sid",l:"Matéria",t:"select",o:[["","Sem matéria"],...S.subjects.map(s=>[s.id,s.name])]}],
- o=>{if(!o.title)return"Informe o título.";if(!o.date)return"Informe a data.";S.events.push({id:uid(),...o})})}
+function eventForm(date,id){const ev=S.events.find(x=>x.id===id)||{date:date||today()};form(id?"Editar evento":"Novo evento",[{k:"title",l:"Título",v:ev.title},{k:"type",l:"Categoria",t:"select",o:["Prova","Trabalho","Entrega","Apresentação","Estudo","Reunião","Evento escolar"],v:ev.type},{k:"date",l:"Data",t:"date",v:ev.date},{k:"time",l:"Horário",t:"time",v:ev.time},{k:"sid",l:"Matéria",t:"select",o:[["","Sem matéria"],...S.subjects.map(s=>[s.id,s.name])],v:ev.sid}],
+ o=>{if(!o.title)return"Informe o título.";if(!o.date)return"Informe a data.";if(id)Object.assign(ev,o);else S.events.push({id:uid(),...o})})}
 function quickAdd(){if(!S.subjects.length)return subjectForm();const e=sheet(`<h1 style="font-size:22px;margin-bottom:12px">Adicionar</h1><div class="grid"><button class="btn g" data-a="n">Nota</button><button class="btn g" data-a="t">Tarefa</button></div>`);
  e.onclick=ev=>{const a=ev.target.dataset.a;if(!a&&ev.target!==e)return;e.remove();if(a==="n")pickSubject();if(a==="t")taskForm()}}
 function pickSubject(){form("Em qual matéria?",[{k:"sid",l:"Matéria",t:"select",o:S.subjects.map(s=>[s.id,s.name])},{k:"q",l:periodName()[0].toUpperCase()+periodName().slice(1),t:"select",o:periodList().map(q=>[q,periodLabel(q)]),v:vq()||1}],o=>{setTimeout(()=>evalForm(o.sid,+o.q),0)})}
@@ -357,14 +374,15 @@ function toggleTask(id){const t=S.tasks.find(x=>x.id===id);t.status=t.status==="
 function home(){const u=S.user,pend=S.tasks.filter(t=>t.status!=="done"),dn=S.tasks.length-pend.length,td=today();
  const ag=[...S.events.filter(e=>e.date===td).map(e=>({t:e.time||"",n:e.title,s:e.type})),...pend.filter(t=>t.due===td).map(t=>({t:"",n:t.title,s:"Prazo"}))].sort((a,b)=>a.t.localeCompare(b.t));
  const up=pend.filter(t=>t.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
- return`<div class="row"><div class="mut">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}<div id="syn" style="font-size:12px;margin-top:2px">${synTxt()}</div></div><button class="ic" onclick="go('settings')" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button></div>
- <h1 style="margin-top:10px">${greet()}${u.name?", "+esc(u.name):""}.</h1><p class="sub">${quotes[new Date().getDate()%quotes.length]}</p>
- <div class="quick" style="margin-top:18px"><button class="btn s" onclick="quickAdd()">+ Adicionar</button><button class="btn s g" onclick="pickView()">Ver: ${vlab()} ▾</button><button class="btn s g" onclick="taskForm()">Tarefa</button></div>
- <h2>Resumo</h2><div class="grid"><div class="card"><div class="mut">Média · ${vlab()}</div><div class="big">${fmt(gAvg(vq()))}</div></div><div class="card"><div class="mut">Tarefas</div><div class="big">${pend.length}<span class="mut"> pendentes</span></div><div class="mut">${dn} concluídas</div></div></div>
- ${vq()?"":`<h2>${periodName()[0].toUpperCase()+periodName().slice(1)}s</h2><div class="${periods()===4?"grid":"grid3"}">${periodList().map(q=>`<div class="card"><div class="mut">${q}º ${periodName().slice(0,3)}</div><div class="big sm">${fmt(gAvg(q))}</div></div>`).join("")}</div>`}
- <h2>Hoje</h2>${ag.length?ag.map(a=>`<div class="card row"><span>${esc(a.n)}</span><span class="mut">${a.t||a.s}</span></div>`).join(""):`<div class="empty">Nada marcado para hoje.</div>`}
+ return`<div class="row"><div class="mut">${new Date().toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long"})}<div id="syn" style="font-size:12px;margin-top:2px">${synTxt()}</div></div><button class="ic" onclick="go('settings')" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button></div>
+  <h1 class="hello">${greet()}${u.name?", "+esc(u.name):""}.</h1>
+  <section class="hero"><button class="btn s g" onclick="pickView()">Ver: ${vlab()} ▾</button><div class="mut">Média · ${vlab()}</div><div class="num">${fmt(gAvg(vq()))}</div>
+  <div class="stats"><div><b>${pend.length}</b> <span class="mut">pendentes</span></div><div class="mut">${dn} concluídas</div></div>
+  ${vq()?"":`<div class="per">${periodList().map(q=>`<div><div class="mut">${q}º ${periodName().slice(0,3)}</div><b>${fmt(gAvg(q))}</b></div>`).join("")}</div>`}</section>
+  <div class="acts"><button class="btn" onclick="quickAdd()">+ Adicionar</button><button class="btn g" onclick="taskForm()">Tarefa</button></div>
+<h2>Hoje</h2>${ag.length?ag.map(a=>`<div class="card row"><span>${esc(a.n)}</span><span class="mut">${a.t||a.s}</span></div>`).join(""):`<div class="empty">Nada marcado para hoje.</div>`}
  <h2>Próximos prazos</h2>${up.length?up.map(taskRow).join(""):`<div class="empty">Sem tarefas com prazo. <br><br><button class="btn s" onclick="taskForm()">Criar tarefa</button></div>`}
- <h2>Desempenho por matéria</h2>${S.subjects.length?S.subjects.map(s=>{const a=vq()?qAvg(s.id,vq()):yAvg(s.id);return`<div class="card item" onclick="go('subject','${s.id}')"><div class="row"><span>${esc(s.name)}</span><b>${fmt(a)}</b></div><div class="bar"><i style="width:${(a||0)*10}%"></i></div></div>`}).join(""):`<div class="empty">Cadastre suas matérias em Notas para ver as médias.</div>`}`}
+ <h2>Desempenho por matéria</h2>${S.subjects.length?`<div class="list">`+S.subjects.map(s=>{const a=vq()?qAvg(s.id,vq()):yAvg(s.id);return`<div class="card item" onclick="go('subject','${s.id}')"><div class="row"><span>${esc(s.name)}</span><b>${fmt(a)}</b></div><div class="bar"><i style="width:${(a||0)*10}%"></i></div></div>`}).join("")+`</div>`:`<div class="empty">Cadastre suas matérias em Notas para ver as médias.</div>`}`}
 function notes(){const v=vq(),min=+S.user.min,val=s=>v?qAvg(s.id,v):yAvg(s.id),rows=S.subjects.map(s=>({s,a:val(s),ev:S.evals.filter(e=>e.sid===s.id&&(!v||e.q===v)).sort((a,b)=>(a.date||"").localeCompare(b.date||""))}));
  return`<div class="row"><h1>Notas</h1><button class="btn s g" onclick="pickView()">${vlab()} ▾</button></div><p class="sub">${v?"Só o "+periodLabel(v)+" aparece aqui.":"Todos os "+periodName()+"s juntos."}</p>
  <div class="card" style="margin-top:18px"><div class="mut" style="margin-bottom:6px">Média por matéria</div>${rows.map(r=>`<div class="crow"><span>${esc(r.s.name)}</span><div class="trk"><i class="${r.a!=null&&r.a<min?"lo":""}" style="width:${(r.a||0)*10}%"></i><u style="left:${min*10}%"></u></div><b>${fmt(r.a)}</b></div>${r.ev.length?`<div class="chips">${r.ev.map(e=>`<span class="chip">${esc(e.name)} <b>${e.score==null?"–":fmt(e.score)}</b></span>`).join("")}</div>`:""}`).join("")}<div class="mut" style="margin-top:10px;font-size:12px">A linha marca a média da escola (${fmt(min)}).</div></div>
@@ -377,7 +395,7 @@ function subject(){const s=subj(view.id);if(!s){view.p="notes";return notes()}co
  return`<button class="ic" onclick="go('notes')">‹ Notas</button><div class="row"><h1>${esc(s.name)}</h1><button class="btn s g" onclick="subjectForm('${s.id}')">Editar</button></div><div class="row" style="margin:6px 0 16px"><span class="sub" style="margin:0">${v?"":"Média anual "+fmt(yAvg(s.id))}</span><button class="btn s g" onclick="pickView()">${vlab()} ▾</button></div>
  ${(v?[v]:periodList()).map(sec).join("")}
  ${v?`<div class="card"><b>Quanto preciso tirar?</b><p class="mut">Na próxima nota do ${periodLabel(v)}.</p><label>Média que eu quero<input id="tg" type="number" step="0.1" value="${S.user.min}"></label><button class="btn" style="margin-top:14px;width:100%" onclick="calcNeed('${s.id}',${v})">Calcular</button><p id="res" style="margin-top:12px"></p></div>`:""}
- <button class="btn d" style="margin-top:20px" onclick="confirmDo('Excluir a matéria ${esc(s.name).replace(/'/g,"")}?',()=>{S.evals=S.evals.filter(e=>e.sid!=='${s.id}');S.subjects=S.subjects.filter(x=>x.id!=='${s.id}');view={p:'notes'}})">Excluir matéria</button>`}
+ <button class="btn d" style="margin-top:20px" onclick="delSubject('${s.id}')">Excluir matéria</button>`}
 function calcNeed(sid,q){const t=num($("#tg").value),r=$("#res");if(!(t>=0&&t<=10)){r.textContent="Informe uma média entre 0 e 10.";return}
  if(!S.evals.some(e=>e.sid===sid&&e.q===q&&e.score!=null)){r.textContent="Lance ao menos uma nota neste "+periodName()+" para calcular.";return}
  const n=needed(sid,q,t,1);r.innerHTML=n<=0?"Você já garantiu essa média, mesmo tirando 0 na próxima.":n>10?`Não dá para chegar a ${fmt(t)} só com a próxima nota. Seriam necessários ${fmt(n)}.`:`Você precisa de <b>${fmt(n)}</b> na próxima nota.`}
@@ -387,10 +405,10 @@ function cal(){const n=new Date(),m=view.m||{y:n.getFullYear(),mo:n.getMonth()},
  const items=d=>[...S.events.filter(e=>e.date===d).map(e=>({n:e.title,s:(e.time?e.time+" · ":"")+e.type,ev:e.id})),...S.tasks.filter(t=>t.due===d&&t.status!=="done").map(t=>({n:t.title,s:"Prazo · "+sname(t.sid)})),...S.evals.filter(e=>e.date===d&&e.score==null).map(e=>({n:e.name,s:e.type+" · "+sname(e.sid)}))];
  let cells="";for(let i=0;i<first;i++)cells+="<span></span>";for(let d=1;d<=dim;d++){const ds=m.y+"-"+String(m.mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");cells+=`<button class="${ds===today()?"t ":""}${ds===day?"on":""}" onclick="view.day='${ds}';render()">${d}${items(ds).length?"<i></i>":""}</button>`}
  const L=items(day);
- return`<h1>Agenda</h1><div class="row" style="margin:16px 0"><button class="btn s g" onclick="view.m=shiftM(${m.y},${m.mo},-1);render()">‹</button><b style="text-transform:capitalize">${new Date(m.y,m.mo).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</b><button class="btn s g" onclick="view.m=shiftM(${m.y},${m.mo},1);render()">›</button></div>
+ return`<h1>Agenda</h1><div class="row" style="margin:16px 0"><button class="btn s g" onclick="view.m=shiftM(${m.y},${m.mo},-1);render()">‹</button><b style="text-transform:capitalize">${new Date(m.y,m.mo).toLocaleDateString(LOC(),{month:"long",year:"numeric"})}</b><button class="btn s g" onclick="view.m=shiftM(${m.y},${m.mo},1);render()">›</button></div>
  <div class="cal">${"DSTQQSS".split("").map(x=>`<b>${x}</b>`).join("")}${cells}</div>
  <div class="row" style="margin:22px 0 10px"><span class="mut">${dbr(day)}</span><button class="btn s" onclick="eventForm('${day}')">+ Evento</button></div>
- ${L.length?L.map(i=>`<div class="card row"><div><div>${esc(i.n)}</div><div class="mut">${esc(i.s)}</div></div>${i.ev?`<button class="ic" onclick="confirmDo('Excluir evento?',()=>{S.events=S.events.filter(x=>x.id!=='${i.ev}')})">✕</button>`:""}</div>`).join(""):`<div class="empty">Dia livre.</div>`}`}
+ ${L.length?L.map(i=>`<div class="card row"><div ${i.ev?`onclick="eventForm(null,'${i.ev}')" style="flex:1;cursor:pointer"`:""}><div>${esc(i.n)}</div><div class="mut">${esc(i.s)}</div></div>${i.ev?`<button class="ic" onclick="confirmDo('Excluir evento?',()=>{S.events=S.events.filter(x=>x.id!=='${i.ev}')})">✕</button>`:""}</div>`).join(""):`<div class="empty">Dia livre.</div>`}`}
 const shiftM=(y,m,d)=>{const x=new Date(y,m+d,1);return{y:x.getFullYear(),mo:x.getMonth()}};
 function settings(){return`<button class="ic" onclick="go('home')">‹ Início</button><h1>Ajustes</h1>
  <div class="card item" onclick="setup()"><div class="row"><span>Perfil, escola e fórmula das médias</span><span class="mut">›</span></div></div>
@@ -444,13 +462,14 @@ function authErr(d,st){const m=(d.msg||d.message||d.error_description||d.error||
 function sessionFrom(d){if(!d?.access_token)return null;return{access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000,user:{id:d.user?.id,email:d.user?.email}}}
 let sessionDead=false;
 const authDead=e=>!!e&&!e.net&&(e.status===400||e.status===401||e.status===403);
-async function refreshSession(){if(!SESSION?.refresh_token)return false;
+let refreshing=null;const refreshSession=()=>refreshing||(refreshing=doRefresh().finally(()=>refreshing=null));
+async function doRefresh(){if(!SESSION?.refresh_token)return false;
  try{const d=await authFetch("/token?grant_type=refresh_token",{refresh_token:SESSION.refresh_token});const s=sessionFrom(d);if(!s)return false;saveSession(s);return true}
  catch(e){if(authDead(e))await killSession();return false}}
 async function ensureFresh(){if(SESSION&&SESSION.expires_at-Date.now()<60000&&navigator.onLine)await refreshSession();return !!SESSION}
-async function killSession(){if(sessionDead)return;sessionDead=true;const key=stateKey();
+async function killSession(){if(sessionDead)return;sessionDead=true;const key=stateKey(),pend=S.q.length;
  saveSession(null);S=blank();view={p:"home"};
- try{await DB.del(key)}catch(e){}
+ try{if(!pend)await DB.del(key)}catch(e){}
  history.replaceState({auth:"login"},"",location.pathname+location.search+"#login");
  renderAuth("login","Sua sessão expirou. Entre de novo.",false)}
 async function validateSession(){if(!SESSION||!navigator.onLine)return !!SESSION;
@@ -484,7 +503,7 @@ async function sync(){if(!syncOn()||syncing||!navigator.onLine||document.querySe
    else{const t=S.del.find(x=>x.k===kind&&x.id===id);if(t){items.push({kind,id,data:null,updated_at:t.t,deleted:true});sent[k]=t.t}}});
   const res=await rpc("sync_items_user",{p_since:S.seq||0,p_items:items});
   S.q=S.q.filter(k=>{if(!(k in sent))return true;const[kind,id]=kid(k);let cur;if(kind==="user")cur=S.user?._u;else{const it=S[kind].find(x=>x.id===id);cur=it?it._u:(S.del.find(x=>x.k===kind&&x.id===id)||{}).t}return cur!==sent[k]});
-  const ch=applyRemote(res.items||[]);S.seq=res.seq??S.seq;await DB.set(S,stateKey());if(ch&&view.p!=="memo"&&S.user)render();setSync("ok")}
+  const ch=applyRemote(res.items||[]);S.seq=res.seq??S.seq;await DB.set(S,stateKey());if(ch&&S.user&&!document.activeElement?.matches("#app input,#app textarea"))render();setSync("ok")}
  catch(e){setSync("off")}finally{syncing=false}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",sync);setInterval(sync,15000);
 
@@ -588,10 +607,10 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user");if
    await DB.set(S,stateKey());save();render();sync()}
   catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent=complete?"Salvar e entrar":"Criar conta"}}}
 async function enterApp(){sessionDead=false;
- if(!(await validateSession()))return;
  const d=await DB.get(stateKey()).catch(()=>null);
  S=d&&d.v===4?{...blank(),...d}:blank();view={p:"home"};
- if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><div class="logo">●</div><h1>Blackcat</h1><p class="sub">Carregando seus dados…</p></div>`}
+ if(S.user&&S.user.complete)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><div class="logo">●</div><h1>Blackcat</h1><p class="sub">Carregando seus dados…</p></div>`}
+ if(!(await validateSession()))return;
  await sync();if(!SESSION)return;
  let uname=null;try{uname=await rpc("my_username",{})}catch(e){if(!SESSION)return}
  if(S.user&&uname&&S.user.username!==uname){S.user.username=uname;save(false)}
@@ -601,7 +620,8 @@ async function enterApp(){sessionDead=false;
    await DB.set(S,stateKey());renderAuth("complete",null,false);return}
  if(S.user.lang&&localStorage.getItem("blackcat-lang-v2")&&localStorage.getItem("blackcat-lang")!==S.user.lang){localStorage.setItem("blackcat-lang",S.user.lang);location.reload();return}
  render()}
-async function logout(){const key=stateKey();
+async function logout(){const key=stateKey();await sync();
+ if(S.q.length&&!confirm("Há alterações que ainda não sincronizaram. Sair vai apagá-las. Sair mesmo assim?"))return;
  try{if(SESSION)await authFetch("/logout",{},SESSION.access_token)}catch(e){}
  saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"home"};history.replaceState({auth:"login"},"",location.pathname+location.search+"#login");renderAuth("login",null,false)}
 
