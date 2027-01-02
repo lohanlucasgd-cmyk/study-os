@@ -947,33 +947,25 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)
 <script>
 /* Fundo do login/registro: malha de pontos com ondas, ligações e pulsos */
 (()=>{const c=document.createElement("canvas");c.id="bc-bg";c.setAttribute("aria-hidden","true");document.body.prepend(c);
-const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)"),coarse=matchMedia("(pointer: coarse)");let w,h,mx=-999,my=-999,px=-999,py=-999,last=0,next=0,pulses=[],drawn=false;
+const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)"),coarse=matchMedia("(pointer: coarse)");let w,h,last=0,next=0,pulses=[],drawn=false;
 const isMobile=()=>coarse.matches||innerWidth<820;
 const size=()=>{const d=isMobile()?1:Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0;drawn=false};
 addEventListener("resize",size);size();
-addEventListener("pointermove",e=>{if(isMobile()||e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY},{passive:true});
-addEventListener("pointerdown",e=>{if(isMobile()||e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY;pulses.push({x:mx,y:my,t:performance.now()})},{passive:true});
-addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")mx=my=-999});
-document.addEventListener("pointerleave",()=>{mx=my=-999});
+addEventListener("pointerdown",e=>{pulses.push({x:e.clientX,y:e.clientY,t:performance.now()})},{passive:true});
 const draw=now=>{requestAnimationFrame(draw);
  const mob=isMobile();
  if(!document.querySelector(".auth")){drawn=false;return}
- if(mob){mx=my=px=py=-999;pulses=[]}
  if(now-last<(mob?50:33)||(still.matches&&last))return;last=now;
- const t=still.matches?0:now/1000,g=mob?38:28;px+=(mx-px)*.14;py+=(my-py)*.14;
- if(!still.matches&&!mob&&now>next){next=now+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:now})}
+ const t=still.matches?0:now/1000,g=mob?38:28;
+ if(!still.matches&&now>next){next=now+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:now})}
  pulses=pulses.filter(p=>now-p.t<3000);x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle="#fff";x.lineWidth=.7;
- const close=[];
  for(let y=(h%g)/2;y<h;y+=g)for(let i=(w%g)/2;i<w;i+=g){
   const wave=Math.max(0,Math.sin(i*.007+y*.01-t*.9)*Math.sin(i*.004-y*.003+t*.45));
   let ring=0;for(const p of pulses){const age=(now-p.t)/1000,d=Math.hypot(i-p.x,y-p.y)-age*190;if(Math.abs(d)<36)ring+=(1-Math.abs(d)/36)*(1-age/3)}
-  const near=Math.max(0,1-Math.hypot(i-px,y-py)/160);
   const edge=Math.min(1,.25+Math.hypot((i-w/2)/(w*.5),(y-h/2)/(h*.6))*.7);
-  const X=i+(px-i)*near*.12,Y=y+(py-y)*near*.12-wave*6;
-  x.globalAlpha=Math.min(.85,(.11+wave*.45+ring*.55)*edge+near*.5);
-  x.beginPath();x.arc(X,Y,.9+wave*.8+ring*1.1+near,0,6.2832);x.fill();
-  if(near>.25)close.push([X,Y,near])}
- for(const [X,Y,n] of close){x.globalAlpha=n*.28;x.beginPath();x.moveTo(X,Y);x.lineTo(px,py);x.stroke()}};
+  const X=i,Y=y-wave*6;
+  x.globalAlpha=Math.min(.85,(.11+wave*.45+ring*.55)*edge);
+  x.beginPath();x.arc(X,Y,.9+wave*.8+ring*1.1,0,6.2832);x.fill()}};
 requestAnimationFrame(draw)})();
 /* Olhinho das senhas */
 document.addEventListener("click",e=>{const b=e.target.closest(".eye");if(!b)return;const i=b.parentElement.querySelector("input"),on=i.type==="password";
