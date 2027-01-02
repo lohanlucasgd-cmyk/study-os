@@ -559,6 +559,12 @@ html:not(:has(.auth))::-webkit-scrollbar,html:has(.auth .register)::-webkit-scro
 html:not(:has(.auth))::-webkit-scrollbar-track,html:has(.auth .register)::-webkit-scrollbar-track{background:#050505}
 html:not(:has(.auth))::-webkit-scrollbar-thumb,html:has(.auth .register)::-webkit-scrollbar-thumb{background:#3a3a3e;border:3px solid #050505;border-radius:99px}
 html:not(:has(.auth))::-webkit-scrollbar-thumb:hover,html:has(.auth .register)::-webkit-scrollbar-thumb:hover{background:#55555b}
+/* Rodinha do mouse: um único scroller (a página). Body/.auth sem overflow próprio
+   e sem overscroll-behavior bloqueando o encadeamento do wheel. */
+html:has(.auth .register),html:not(:has(.auth)){overflow-y:auto;overscroll-behavior-y:auto}
+body:has(.auth .register),body:not(:has(.auth)):not(:has(.sheet)){overflow:visible!important;overscroll-behavior-y:auto;height:auto!important;min-height:100dvh;position:static!important;top:auto!important;left:auto!important;right:auto!important}
+.auth:has(.register),.auth:has(.register) .auth-main,.auth-box.register{overflow:visible!important}
+#bc-bg{pointer-events:none!important}
 </style>
 </head>
 <body>
