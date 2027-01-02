@@ -166,7 +166,7 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
 .auth .sec:first-child{margin-top:0}
 .auth .btn{width:100%;margin-top:22px;min-height:54px;border-radius:16px;font-size:16px;font-weight:700}
 .auth .link{background:none;border:0;color:#fff;cursor:pointer;padding:12px;min-height:44px;font-size:15px}
-.auth .err{color:#ff8a8a;margin-top:14px;min-height:20px}.auth .ferr{color:#ff6b6b;margin:6px 0 0;font-size:13px}.auth .ferr:empty{display:none}.req{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.req li{color:#ff6b6b;margin:3px 0;padding-left:16px;position:relative;transition:color .2s}.req li:before{content:"•";position:absolute;left:2px}.req li.ok{color:#4ade80}.auth .ok{color:#8ee6a8;margin-top:14px}
+.auth .err{color:#ff8a8a;margin-top:14px;min-height:20px}.auth .ferr{color:#ff6b6b;margin:6px 0 0;font-size:13px}.auth .ferr:empty{display:none}.req{list-style:none;margin:4px 0 0;padding:0;font-size:13px;line-height:1.25}.req li{color:#ff6b6b;margin:0;padding-left:16px;position:relative;transition:color .2s}.req li:before{content:"•";position:absolute;left:2px}.req li.ok{color:#4ade80}.auth .ok{color:#8ee6a8;margin-top:14px}
 .auth input{border-radius:14px}
 .auth .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:480px){.auth .grid2{grid-template-columns:1fr}}
@@ -523,9 +523,9 @@ function registerHtml(complete){const cu=S.user||{};return`<div class="auth">${a
  <div class="card">
  <p class="sec">Você</p>
  <label for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Primeiro nome" value="${complete?esc(cu.name&&!cu.name.includes("@")?cu.name:""):""}">
- <label for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ex.: lucas16" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><ul class="req" id="rg-user-req"><li id="rq-user-len">De 4 a 12 caracteres</li><li id="rq-user-chars">Só letras minúsculas e números</li><li id="rq-user-free">Usuário disponível</li></ul><p class="ferr" id="rg-user-err" role="alert"></p>
- <label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div><ul class="req" id="rg-pass-req"><li id="rq-pass-len">Mínimo de 6 caracteres</li><li id="rq-pass-num">Precisa de um número</li><li id="rq-pass-up">Precisa de uma letra maiúscula</li></ul>
- <p class="mut" style="margin-top:8px;font-size:12px">${complete?"Crie uma senha para entrar depois com seu usuário.":"Guarde sua senha: sem e-mail, não dá para recuperar."}</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div><ul class="req"><li id="rq-pass-match">As senhas são iguais</li></ul>
+ <label for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ex.: lucas16" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><ul class="req" id="rg-user-req" style="display:none"><li id="rq-user-len">De 4 a 12 caracteres</li><li id="rq-user-chars">Só letras minúsculas e números</li><li id="rq-user-free">Usuário disponível</li></ul><p class="ferr" id="rg-user-err" role="alert"></p>
+ <label for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div><ul class="req" id="rg-pass-req" style="display:none"><li id="rq-pass-len">Mínimo de 6 caracteres</li><li id="rq-pass-num">Precisa de um número</li><li id="rq-pass-up">Precisa de uma letra maiúscula</li></ul>
+ <p class="mut" style="margin-top:8px;font-size:12px">${complete?"Crie uma senha para entrar depois com seu usuário.":"Guarde sua senha: sem e-mail, não dá para recuperar."}</p><label for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div><ul class="req" id="rg-pass2-req" style="display:none"><li id="rq-pass-match">As senhas são iguais</li></ul>
  <p class="sec">Sua escola</p>
  <label for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization" value="${complete?esc(cu.school||""):""}">
  <label for="rg-year">Ano escolar</label><input id="rg-year" placeholder="Ex.: 2º ano do ensino médio" value="${complete?esc(cu.year||""):""}">
@@ -559,9 +559,9 @@ function wireLogin(){wireShow(document);
 function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user"),rgPass=$("#rg-pass"),rgPass2=$("#rg-pass2");
  let userFree=null,userCheckSeq=0,userTimer=null;
  const setReq=(id,ok)=>{const el=document.getElementById(id);if(el)el.classList.toggle("ok",!!ok)};
- const updUser=()=>{const v=rgUser.value;setReq("rq-user-len",v.length>=4&&v.length<=12);setReq("rq-user-chars",v.length>0&&/^[a-z0-9]+$/.test(v));setReq("rq-user-free",rgUser.disabled||userFree===true);
+ const updUser=()=>{const v=rgUser.value;const ur=$("#rg-user-req");if(ur)ur.style.display=v.length?"":"none";setReq("rq-user-len",v.length>=4&&v.length<=12);setReq("rq-user-chars",v.length>0&&/^[a-z0-9]+$/.test(v));setReq("rq-user-free",rgUser.disabled||userFree===true);
   const ue=$("#rg-user-err");if(ue)ue.textContent=userFree===false?"Esse usuário já está em uso. Escolha outro.":""};
- const updPass=()=>{const v=rgPass.value;setReq("rq-pass-len",v.length>=6);setReq("rq-pass-num",/[0-9]/.test(v));setReq("rq-pass-up",/[A-Z]/.test(v));setReq("rq-pass-match",v.length>0&&v===rgPass2.value)};
+ const updPass=()=>{const v=rgPass.value;const pr=$("#rg-pass-req");if(pr)pr.style.display=v.length?"":"none";const p2=$("#rg-pass2-req");if(p2)p2.style.display=rgPass2.value.length?"":"none";setReq("rq-pass-len",v.length>=6);setReq("rq-pass-num",/[0-9]/.test(v));setReq("rq-pass-up",/[A-Z]/.test(v));setReq("rq-pass-match",v.length>0&&v===rgPass2.value)};
  const checkUser=()=>{if(rgUser.disabled)return;const v=rgUser.value,seq=++userCheckSeq;clearTimeout(userTimer);
   if(!/^[a-z0-9]{4,12}$/.test(v)){userFree=null;updUser();return}
   userTimer=setTimeout(async()=>{try{const r=await fetch(CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/resolve_username",{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify({p_username:v})});
