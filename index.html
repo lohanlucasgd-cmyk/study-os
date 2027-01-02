@@ -365,10 +365,10 @@ h1{font-size:36px}
 html{scroll-behavior:auto}}
 
 /* ===== Login e registro: Figma (quadro 3987 x 2634; --u = 1px do Figma) ===== */
-body:has(.auth){background:#050505}
+body:has(.auth){background:#050505;overflow:hidden;height:100dvh}
 body:has(.auth):before,body:has(.auth) nav{display:none!important}
 #app:has(.auth){max-width:none!important;margin:0!important;padding:0!important}
-.auth{--u:min(100vw / 3987,100dvh / 2634);position:relative;isolation:isolate;overflow:hidden;min-height:100dvh;background:#050505;color:#fff;font-family:"Urbanist",-apple-system,"Helvetica Neue",Arial,sans-serif}
+.auth{--u:min(100vw / 3987,100svh / 2900);position:relative;isolation:isolate;overflow:hidden;height:100dvh;min-height:100dvh;background:#050505;color:#fff;font-family:"Urbanist",-apple-system,"Helvetica Neue",Arial,sans-serif}
 .auth *{box-sizing:border-box;font-family:inherit;text-transform:none}
 .auth:before,.auth:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
 .auth:before{background:radial-gradient(circle calc(var(--u)*3000) at var(--g1),rgba(255,255,255,.135),rgba(255,255,255,.122) 17%,rgba(255,255,255,.09) 33%,rgba(255,255,255,.055) 50%,rgba(255,255,255,.027) 67%,rgba(255,255,255,.01) 83%,transparent),radial-gradient(circle calc(var(--u)*3000) at var(--g2),rgba(255,255,255,.075),rgba(255,255,255,.068) 17%,rgba(255,255,255,.05) 33%,rgba(255,255,255,.03) 50%,rgba(255,255,255,.015) 67%,rgba(255,255,255,.005) 83%,transparent)}
@@ -376,9 +376,9 @@ body:has(.auth):before,body:has(.auth) nav{display:none!important}
 .auth{--g1:14% 94%;--g2:92% 16%}
 #app>.auth,#app .auth{width:100%!important;max-width:none!important;margin:0!important}
 .auth:has(.register){--g1:3% 4%;--g2:89% 79%}
-.auth-main{display:flex;justify-content:center;align-items:center;min-height:100dvh}
-.auth-box{display:flex;flex-direction:column;align-items:center;width:100%;min-height:calc(var(--u)*2634);padding:calc(var(--u)*319) 0 calc(var(--u)*105);text-align:center}
-.auth-box.register{padding:calc(var(--u)*103) 0 calc(var(--u)*180)}
+.auth-main{display:flex;justify-content:center;align-items:center;height:100dvh;min-height:100dvh;overflow:hidden}
+.auth-box{display:flex;flex-direction:column;align-items:center;width:100%;height:100dvh;min-height:0;overflow:hidden;padding:calc(var(--u)*200) 0 calc(var(--u)*60);text-align:center}
+.auth-box.register{padding:calc(var(--u)*60) 0 calc(var(--u)*50)}
 .auth-title{margin:0;font-size:calc(var(--u)*304);font-weight:500;line-height:1.2;letter-spacing:0;color:#fff}
 .auth-title.login{font-size:calc(var(--u)*214);line-height:calc(var(--u)*150);letter-spacing:-.01em}
 .auth-title.login span{display:block;white-space:nowrap;position:relative;left:calc(var(--u)*-14)}
@@ -402,7 +402,7 @@ body:has(.auth):before,body:has(.auth) nav{display:none!important}
 .auth .req{margin:4px 2px 0;font-size:max(12px,calc(var(--u)*48));text-align:left}
 .auth-foot{margin:calc(var(--u)*34) 0 0;color:#959595;font-size:calc(var(--u)*68);font-weight:500;line-height:1.2}
 .auth .link{padding:0;border:0;background:none;min-height:0;color:#fff;font:inherit;text-decoration:underline;text-decoration-thickness:max(1px,calc(var(--u)*2));text-underline-offset:.2em;cursor:pointer}
-.auth-legal{margin:auto 0 0;padding-top:calc(var(--u)*80);color:#fff;font-size:calc(var(--u)*44.4);font-weight:500;line-height:1.2}
+.auth-legal{margin:auto 0 0;padding-top:calc(var(--u)*40);color:#fff;font-size:calc(var(--u)*44.4);font-weight:500;line-height:1.2}
 .auth-legal a,.auth-legal span{color:#fff;text-decoration:underline;text-underline-offset:.2em}
 .register .card>.field:first-child{margin-top:calc(var(--u)*54)}
 .register .card>.field,.register .pair{width:calc(var(--u)*1460)}
@@ -426,7 +426,7 @@ body:has(.auth):before,body:has(.auth) nav{display:none!important}
 .auth.auth .min-grade input:not([type=radio]){width:calc(var(--u)*431);height:calc(var(--u)*98);padding:0;border:0;border-bottom:max(1px,calc(var(--u)*2)) solid #fff;border-radius:0!important;background:transparent!important;border-top:0!important;border-left:0!important;border-right:0!important;font-size:calc(var(--u)*82)!important;text-align:center;appearance:textfield;-moz-appearance:textfield}
 .auth.auth .min-grade input::-webkit-inner-spin-button{display:none}
 .auth.auth .min-grade input::placeholder{color:rgba(255,255,255,.38)}
-.auth .subject-box{display:flex;flex-direction:column;width:calc(var(--u)*1865);min-height:calc(var(--u)*365);margin-top:calc(var(--u)*45);padding:calc(var(--u)*27) calc(var(--u)*40) calc(var(--u)*18) calc(var(--u)*83);border:max(1px,calc(var(--u)*3)) solid #a7a7a7;border-radius:calc(var(--u)*83);background:#0d0d0d}
+.auth .subject-box{display:flex;flex-direction:column;width:calc(var(--u)*1865);min-height:calc(var(--u)*300);margin-top:calc(var(--u)*45);padding:calc(var(--u)*27) calc(var(--u)*40) calc(var(--u)*18) calc(var(--u)*83);border:max(1px,calc(var(--u)*3)) solid #a7a7a7;border-radius:calc(var(--u)*83);background:#0d0d0d}
 .auth .subject-box h2{margin:0 0 calc(var(--u)*29);font-size:calc(var(--u)*65);font-weight:600;line-height:1.2;letter-spacing:0;color:#fff}
 .auth .subject-chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*15) calc(var(--u)*14)}
 .auth .subject-chips label{position:relative}
@@ -442,14 +442,14 @@ body:has(.auth):before,body:has(.auth) nav{display:none!important}
 .auth .custom-row.open{display:flex}
 .auth.auth .custom-row input:not([type=radio]){flex:1;min-width:0;height:max(38px,calc(var(--u)*130));border-radius:10px;padding:0 12px;font-size:max(14px,calc(var(--u)*60))}
 .auth .custom-row .btn{width:auto;height:max(38px,calc(var(--u)*130));margin:0;padding:0 14px;border-radius:10px;font-size:max(14px,calc(var(--u)*60))}
-.register #rg-go{margin-top:calc(var(--u)*99)}
+.register #rg-go{margin-top:calc(var(--u)*50)}
 @media(max-width:820px),(max-aspect-ratio:1/1){
- .auth{--u:min(.25px,(100vw - 40px) / 1416)}
- .auth:has(.register){--u:min(.25px,(100vw - 32px) / 1460)}
+ .auth{--u:min(.25px,(100vw - 40px) / 1416,100svh / 2900)}
+ .auth:has(.register){--u:min(.25px,(100vw - 32px) / 1460,100svh / 3000)}
  .auth .subject-box{width:min(var(--u) * 1865,100vw - 16px);padding-left:calc(var(--u)*50)}
- .auth-main{align-items:flex-start}
- .auth-box{min-height:100dvh;padding-top:max(48px,env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
- .auth-box.register{padding-top:max(28px,env(safe-area-inset-top))}
+ .auth-main{align-items:stretch}
+ .auth-box{height:100dvh;min-height:0;padding-top:max(40px,env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .auth-box.register{padding-top:max(36px,env(safe-area-inset-top))}
  .auth input:not([type=radio]):not([type=checkbox]):not([type=hidden]),.register .field input:not([type=hidden]){font-size:16px!important}
  .auth-legal{font-size:max(11px,calc(var(--u)*44.4))}
 }
@@ -520,6 +520,12 @@ body .auth.auth #li-pass::placeholder{font-family:Arial,sans-serif!important;fon
 .auth .eye:hover,.auth .eye:focus-visible,.auth .eye[aria-pressed=true]{color:#fff}
 .auth .eye svg{width:22px;height:22px;display:block}
 .auth .eye[aria-pressed=true] .slash{display:none}
+
+/* ===== Seta de voltar (canto superior esquerdo, PC e celular) ===== */
+.auth-back{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;z-index:5;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(13,13,13,.55);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale .15s,background-color .2s}
+.auth-back:hover{background:rgba(255,255,255,.12)}
+.auth-back:active{scale:.93}
+.auth-back svg{width:22px;height:22px;display:block}
 </style>
 </head>
 <body>
@@ -800,7 +806,7 @@ function loginHtml(msg){return`<div class="auth"><main class="auth-main"><div cl
  <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button></div>
  <p class="auth-foot"><span>Novo aqui?</span> <button class="link" id="li-reg">Registre-se grátis!</button></p>
  <p class="auth-legal">Você reconhece que leu e concorda com nossos<br><span>Termos de Serviço</span> e nossa <a href="privacidade.html">Política de Privacidade</a>.</p></div></main></div>`}
-function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4].includes(cu.periods)?cu.periods:3;const defaults=["Matemática","Inglês","Física"];return`<div class="auth"><main class="auth-main"><div class="auth-box register"><h1 class="auth-title">Registrar</h1>
+function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4].includes(cu.periods)?cu.periods:3;const defaults=["Matemática","Inglês","Física"];return`<div class="auth"><button type="button" class="auth-back" id="auth-back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><main class="auth-main"><div class="auth-box register"><h1 class="auth-title">Registrar</h1>
  <div class="card">
  <div class="field"><label class="sr-only" for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Seu primeiro nome" value="${complete?esc(cu.name&&!cu.name.includes("@")?cu.name:""):""}"></div>
  <div class="pair">
@@ -866,6 +872,7 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user"),rg
  $("#rg-add").onclick=addCustom;
  $("#rg-custom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustom()}});
  const rb=$("#rg-back");if(rb)rb.onclick=()=>complete?logout():history.back();
+ const ab=$("#auth-back");if(ab)ab.onclick=()=>{if(complete){logout();return}const a=document.querySelector(".auth");if(a)a.classList.add("leaving");setTimeout(()=>renderAuth("login"),160)};
  $("#rg-go").onclick=async()=>{const err=$("#rg-err"),btn=$("#rg-go");
   const name=$("#rg-name").value.trim().split(/\s+/)[0],username=$("#rg-user").value.trim(),email=emailFor(username),pass=$("#rg-pass").value,pass2=$("#rg-pass2").value;
   const school=$("#rg-school").value.trim(),year=$("#rg-year").value.trim(),per=+$('input[name="rg-periods"]:checked').value,min=num($("#rg-min").value);
@@ -940,17 +947,21 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)
 <script>
 /* Fundo do login/registro: malha de pontos com ondas, ligações e pulsos */
 (()=>{const c=document.createElement("canvas");c.id="bc-bg";c.setAttribute("aria-hidden","true");document.body.prepend(c);
-const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)");let w,h,mx=-999,my=-999,px=-999,py=-999,last=0,next=0,pulses=[];
-const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0};
+const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)"),coarse=matchMedia("(pointer: coarse)");let w,h,mx=-999,my=-999,px=-999,py=-999,last=0,next=0,pulses=[],drawn=false;
+const isMobile=()=>coarse.matches||innerWidth<820;
+const size=()=>{const d=isMobile()?1:Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0;drawn=false};
 addEventListener("resize",size);size();
-addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY},{passive:true});
-addEventListener("pointerdown",e=>{mx=e.clientX;my=e.clientY;pulses.push({x:mx,y:my,t:performance.now()})},{passive:true});
+addEventListener("pointermove",e=>{if(isMobile()||e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY},{passive:true});
+addEventListener("pointerdown",e=>{if(isMobile()||e.pointerType!=="mouse")return;mx=e.clientX;my=e.clientY;pulses.push({x:mx,y:my,t:performance.now()})},{passive:true});
 addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")mx=my=-999});
 document.addEventListener("pointerleave",()=>{mx=my=-999});
 const draw=now=>{requestAnimationFrame(draw);
- if(!document.querySelector(".auth")||now-last<33||(still.matches&&last))return;last=now;
- const t=still.matches?0:now/1000,g=w<600?24:28;px+=(mx-px)*.14;py+=(my-py)*.14;
- if(!still.matches&&now>next){next=now+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:now})}
+ const mob=isMobile();
+ if(!document.querySelector(".auth")){drawn=false;return}
+ if(mob){if(drawn)return;drawn=true;last=now;mx=my=px=py=-999;pulses=[]}
+ else if(now-last<33||(still.matches&&last))return;last=now;
+ const t=(still.matches||mob)?0:now/1000,g=mob?34:28;px+=(mx-px)*.14;py+=(my-py)*.14;
+ if(!still.matches&&!mob&&now>next){next=now+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:now})}
  pulses=pulses.filter(p=>now-p.t<3000);x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle="#fff";x.lineWidth=.7;
  const close=[];
  for(let y=(h%g)/2;y<h;y+=g)for(let i=(w%g)/2;i<w;i+=g){
