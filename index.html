@@ -565,11 +565,19 @@ html:has(.auth .register),html:not(:has(.auth)){overflow-y:auto;overscroll-behav
 body:has(.auth .register),body:not(:has(.auth)):not(:has(.sheet)){overflow:visible!important;overscroll-behavior-y:auto;height:auto!important;min-height:100dvh;position:static!important;top:auto!important;left:auto!important;right:auto!important}
 .auth:has(.register),.auth:has(.register) .auth-main,.auth-box.register{overflow:visible!important}
 #bc-bg{pointer-events:none!important}
-/* ===== Troca de aba sem piscar =====
-   Nada de fade/slide de entrada a cada render: o conteudo troca direto,
-   sem passar por opacity:0. O canvas do fundo fica montado e visivel
-   (mais discreto dentro do app), entao ele nao some nem reinicia. */
+/* ===== Troca de aba: surge suave, sem piscar =====
+   So na troca de aba (classe .tab-in posta pelo swapApp): fade curto
+   partindo de opacity .35 (nunca 0) + subida leve de 8px, 220ms,
+   stagger minusculo e limitado. Render na mesma aba nao anima.
+   O canvas do fundo fica montado e visivel (mais discreto dentro do
+   app), entao ele nao some nem reinicia. */
+@keyframes bc-tab{from{opacity:.35;translate:0 8px}to{opacity:1;translate:0 0}}
 #app.pg>*,#app:not(:has(.auth))>*,#app.push,.auth-title,.auth .card>*,.auth-foot,.auth-legal,.auth .err,.auth .ferr,.auth .req{animation:none!important}
+#app.tab-in:not(:has(.auth))>*{animation:bc-tab .22s cubic-bezier(.22,1,.36,1) backwards!important}
+#app.tab-in:not(:has(.auth))>:nth-child(2){animation-delay:.02s!important}
+#app.tab-in:not(:has(.auth))>:nth-child(3){animation-delay:.04s!important}
+#app.tab-in:not(:has(.auth))>:nth-child(n+4){animation-delay:.06s!important}
+@media(prefers-reduced-motion:reduce){#app.tab-in>*{animation:none!important}}
 .bar i,.trk i,#app.pg .bar i,#app.pg .trk i{animation:none!important}
 .auth-main{transition:none!important}
 #bc-bg{opacity:1;transition:opacity .35s ease}
@@ -707,7 +715,7 @@ function buildNav(base){const nav=$("#nav");
  nav.innerHTML=`<button class="sb-only srch" onclick="palette()"><span>Buscar…</span></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 14</span></div>`;
 }
 let lastRenderKey="",lastRenderHtml="";
-function swapApp(key,html){if(key===lastRenderKey&&html===lastRenderHtml&&document.querySelector("#app>*"))return;lastRenderKey=key;lastRenderHtml=html;$("#app").innerHTML=html}
+function swapApp(key,html){if(key===lastRenderKey&&html===lastRenderHtml&&document.querySelector("#app>*"))return;const troca=key!==lastRenderKey;lastRenderKey=key;lastRenderHtml=html;const app=$("#app");app.classList.remove("tab-in");app.innerHTML=html;if(troca){void app.offsetWidth;app.classList.add("tab-in")}}
 function render(){if(!document.querySelector(".sheet"))unlockScroll(false);
  if(view.p==="login"||view.p==="register"||view.p==="complete"){if(authMode!==view.p||!document.querySelector(".auth"))renderAuth(view.p,null,false);return}
  if(view.p==="privacy"||view.p==="terms"){
