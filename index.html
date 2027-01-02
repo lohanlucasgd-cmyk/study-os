@@ -526,6 +526,26 @@ body .auth.auth #li-pass::placeholder{font-family:Arial,sans-serif!important;fon
 .auth-back:hover{background:rgba(255,255,255,.12)}
 .auth-back:active{scale:.93}
 .auth-back svg{width:22px;height:22px;display:block}
+nav:has(#nav:empty){display:none}
+.auth-legal-reg{margin-top:calc(var(--u)*26);color:#959595;font-size:max(11px,calc(var(--u)*44));font-weight:500;line-height:1.25}
+.auth-legal-reg .link{color:#fff}
+.legal{max-width:760px;margin:0 auto;padding:8px 2px 30px;font-family:"Urbanist",-apple-system,"Helvetica Neue",Arial,sans-serif}
+.legal-back{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(13,13,13,.55);color:#fff;cursor:pointer;margin-bottom:26px}
+.legal-back:hover{background:rgba(255,255,255,.12)}
+.legal-back svg{width:22px;height:22px;display:block}
+.legal-eyebrow{color:#8a8a8f;font-size:12px;font-weight:700;letter-spacing:.22em;margin-bottom:10px}
+.legal h1{font-size:clamp(36px,7vw,56px);line-height:1.05;font-weight:600}
+.legal-updated{color:#8a8a8f;margin-top:12px;font-size:14px}
+.legal-intro{margin-top:24px;padding:20px;border:1px solid #333;border-radius:20px;background:rgba(13,13,13,.82);color:#e8e8ea;font-size:17px;line-height:1.6}
+.legal section{margin-top:30px}
+.legal h2{color:#fff!important;font-size:20px;margin:0 0 8px;text-transform:none;letter-spacing:0}
+.legal p,.legal li{color:#c9c9cf;line-height:1.65;font-size:15.5px}
+.legal p+p{margin-top:10px}
+.legal ul{margin:8px 0 0 20px;padding:0}
+.legal li+li{margin-top:6px}
+.legal a{color:#fff}
+.legal-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:42px;padding-top:22px;border-top:1px solid #232325}
+.legal-foot button{flex:1;min-width:180px}
 </style>
 </head>
 <body>
@@ -613,7 +633,7 @@ function evalForm(sid,q,id){const e=S.evals.find(x=>x.id===id)||{type:"Prova",da
  form(id?"Editar nota":"Nova nota",[{k:"name",l:"Nome (ex.: Prova 1)",v:e.name},{k:"type",l:"Tipo",t:"select",o:["Prova","Trabalho","Atividade","Exercício","Apresentação","Participação","Recuperação","Outros"],v:e.type},{k:"score",l:"Nota de 0 a 10 (vazio = ainda sem nota)",v:e.score==null?"":String(e.score).replace(".",","),ph:"8,5"},{k:"date",l:"Data",t:"date",v:e.date}],
  o=>{const sc=num(o.score);if(!o.name)return"Informe o nome.";if(sc!=null&&(isNaN(sc)||sc<0||sc>10))return"A nota deve ficar entre 0 e 10.";const d={sid,q,name:o.name,type:o.type,score:sc,max:10,w:1,date:o.date};if(id)Object.assign(e,d);else S.evals.push({id:uid(),...d})},
  id?`<button class="btn d" style="width:100%;margin-top:10px" onclick="document.querySelector('.sheet').remove();delEval('${id}')">Excluir nota</button>`:"")}
-const delSubject=id=>confirmDo("Excluir a matéria "+esc(sname(id))+"?",()=>{S.evals=S.evals.filter(e=>e.sid!==id);S.subjects=S.subjects.filter(x=>x.id!==id);view={p:"notes"}});
+const delSubject=id=>confirmDo("Excluir a matéria "+esc(sname(id))+"?",()=>{S.evals=S.evals.filter(e=>e.sid!==id);S.subjects=S.subjects.filter(x=>x.id!==id);go("notes",null,{replace:true})});
 const delEval=id=>confirmDo("Excluir esta nota?",()=>{S.evals=S.evals.filter(e=>e.id!==id)});
 const delTask=id=>confirmDo("Excluir esta tarefa?",()=>{S.tasks=S.tasks.filter(t=>t.id!==id)});
 function choose(title,opts,cur,cb){const e=sheet(`<h1 style="font-size:22px;margin-bottom:12px">${title}</h1>${opts.map(([k,n])=>`<button class="btn ${String(k)===String(cur)?"":"g"}" data-k="${k}" style="width:100%;margin-top:8px">${n}</button>`).join("")}`);e.onclick=ev=>{const k=ev.target.dataset?.k;if(k===undefined&&ev.target!==e)return;e.remove();if(k!==undefined)cb(k)}}
@@ -638,12 +658,32 @@ function pickSubject(){form("Em qual matéria?",[{k:"sid",l:"Matéria",t:"select
 const TRASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',tasks:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',notes:'<path d="M5 20V10M12 20V4M19 20v-7"/>',memos:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',study:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'};
 const TABS=[["home","Início"],["cal","Agenda"],["tasks","Tarefas"],["notes","Notas"]];
-function go(p,id){view={p,id,tab:view.tab,m:view.m,day:view.day,open:{}};const a=$("#app");a.classList.remove("pg");render();void a.offsetWidth;a.classList.toggle("push",p==="subject");a.classList.add("pg");clearTimeout(go.t);go.t=setTimeout(()=>a.classList.remove("pg"),900);scrollTo(0,0)}
-function render(){
- if(!SESSION){if(!document.querySelector(".auth"))renderAuth(authMode||"login",null,false);return}
- if(!S.user){$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`;$("#nav").innerHTML="";return}
- const base=view.p==="subject"?"notes":view.p==="memo"?"memos":view.p==="settings"?"":view.p;
+const ROUTES={home:"home",agenda:"cal",cal:"cal",tasks:"tasks",grades:"notes",notes:"notes",settings:"settings",privacy:"privacy",terms:"terms",login:"login",register:"register",complete:"complete"};
+const HASH_FOR={home:"home",cal:"agenda",tasks:"tasks",notes:"grades",settings:"settings",privacy:"privacy",terms:"terms",login:"login",register:"register",complete:"complete"};
+const routeHash=(p,id)=>"#"+(p==="subject"?"grades/"+encodeURIComponent(id||""):HASH_FOR[p]||"home");
+function parseRoute(){const h=location.hash.replace(/^#\/?/,""),[a,b]=h.split("/");if(a==="grades"&&b)return{p:"subject",id:decodeURIComponent(b)};return{p:ROUTES[a]||null}}
+function setRoute(p,id,mode){const url=location.pathname+location.search+routeHash(p,id),st={bc:p,id:id||null};if(mode==="replace")history.replaceState(st,"",url);else if(location.hash!==routeHash(p,id))history.pushState(st,"",url)}
+let legalReturn=null,lastRouteKey="";
+function go(p,id,opts){opts=opts||{};if(p==="privacy"||p==="terms")legalReturn=view.p;
+ view={p,id,tab:view.tab,m:view.m,day:view.day,open:{}};
+ if(opts.push!==false)setRoute(p,id,opts.replace?"replace":"push");
+ lastRouteKey=location.hash;
+ if(p==="login"||p==="register"||p==="complete"){renderAuth(p,null,false);scrollTo(0,0);return}
+ const a=$("#app");a.classList.remove("pg");render();void a.offsetWidth;a.classList.toggle("push",p==="subject");a.classList.add("pg");clearTimeout(go.t);go.t=setTimeout(()=>a.classList.remove("pg"),900);scrollTo(0,0)}
+function legalBack(){history.back()}
+function buildNav(base){
  $("#nav").innerHTML=`<button class="sb-only srch" onclick="palette()"><span>Buscar…</span></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 14</span></div>`;
+}
+function render(){
+ if(view.p==="login"||view.p==="register"||view.p==="complete"){if(authMode!==view.p||!document.querySelector(".auth"))renderAuth(view.p,null,false);return}
+ if(view.p==="privacy"||view.p==="terms"){
+   if(SESSION&&S.user&&S.user.complete)buildNav("");else $("#nav").innerHTML="";
+   $("#app").innerHTML=legalHtml(view.p);return}
+ if(!SESSION){view={p:"login"};renderAuth("login",null,false);return}
+ if(!S.user){$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`;$("#nav").innerHTML="";return}
+ if(!S.user.complete){view={p:"complete"};renderAuth("complete",null,false);return}
+ const base=view.p==="subject"?"notes":view.p==="settings"?"":view.p;
+ buildNav(base);
  $("#app").innerHTML=({home,cal,tasks,notes,subject,settings})[view.p]()+`<p class="mut" style="text-align:center;margin-top:36px;font-size:12px">BLACKCAT · versão 14</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go,b.dataset.id)});
 
@@ -668,7 +708,7 @@ function notes(){const v=vq(),min=+S.user.min,val=s=>v?qAvg(s.id,v):yAvg(s.id),r
  <div class="cgrid">${rows.map(r=>`<div class="card item" onclick="go('subject','${r.s.id}')"><div class="row"><b style="font-size:17px">${esc(r.s.name)}</b><span class="big sm" ${r.a!=null&&r.a<min?'style="color:#ff9c9c"':""}>${fmt(r.a)}</span></div>${v?"":`<div class="mut" style="margin-top:4px">${periodList().map(q=>q+"º "+fmt(qAvg(r.s.id,q))).join(" · ")}</div>`}</div>`).join("")}</div>
  <button class="btn g s" onclick="subjectForm()">+ Matéria</button>`}
 function evRow(e){return`<div class="sw">${swb("delEval('"+e.id+"')")}<div class="card swc item" data-d="e:${e.id}" style="background:var(--bg2);padding:12px 14px" onclick="evalForm('${e.sid}',${e.q},'${e.id}')"><div class="row"><div><div>${esc(e.name)}</div><div class="mut" style="font-size:12px">${e.type}${e.date?" · "+dbr(e.date):""}</div></div><b>${e.score==null?'<span class="pill">sem nota</span>':fmt(e.score)}</b></div></div></div>`}
-function subject(){const s=subj(view.id);if(!s){view.p="notes";return notes()}const v=vq();
+function subject(){const s=subj(view.id);if(!s){view.p="notes";setRoute("notes",null,"replace");lastRouteKey=location.hash;return notes()}const v=vq();
  const sec=q=>{const ev=S.evals.filter(e=>e.sid===s.id&&e.q===q).sort((a,b)=>(a.date||"").localeCompare(b.date||"")),a=qAvg(s.id,q),n=ev.filter(e=>e.score!=null).length;
   return`<div class="card"><div class="row"><div><b>${periodLabel(q)}</b><div class="mut">${n?`${n} nota${n>1?"s":""} · soma ÷ ${n}`:"Sem notas"}</div></div><span class="big sm">${fmt(a)}</span></div><div style="margin-top:14px">${ev.map(evRow).join("")}<button class="btn s" onclick="evalForm('${s.id}',${q})">+ Nova nota</button></div></div>`};
  return`<button class="ic" onclick="go('notes')">‹ Notas</button><div class="row"><h1>${esc(s.name)}</h1><button class="btn s g" onclick="subjectForm('${s.id}')">Editar</button></div><div class="row" style="margin:6px 0 16px"><span class="sub" style="margin:0">${v?"":"Média anual "+fmt(yAvg(s.id))}</span><button class="btn s g" onclick="pickView()">${vlab()} ▾</button></div>
@@ -689,14 +729,87 @@ function cal(){const n=new Date(),m=view.m||{y:n.getFullYear(),mo:n.getMonth()},
  <div class="row" style="margin:22px 0 10px"><span class="mut">${dbr(day)}</span><button class="btn s" onclick="eventForm('${day}')">+ Evento</button></div>
  ${L.length?L.map(i=>`<div class="card row"><div ${i.ev?`onclick="eventForm(null,'${i.ev}')" style="flex:1;cursor:pointer"`:""}><div>${esc(i.n)}</div><div class="mut">${esc(i.s)}</div></div>${i.ev?`<button class="ic" onclick="confirmDo('Excluir evento?',()=>{S.events=S.events.filter(x=>x.id!=='${i.ev}')})">✕</button>`:""}</div>`).join(""):`<div class="empty">Dia livre.</div>`}`}
 const shiftM=(y,m,d)=>{const x=new Date(y,m+d,1);return{y:x.getFullYear(),mo:x.getMonth()}};
+/* ===== Termos e Privacidade (abas próprias) ===== */
+const LEGAL={
+en:{
+ privacy:{title:"Privacy Policy",updated:"Last updated: January 2, 2027",intro:"Blackcat is a school organizer for your grades, tasks and schedule. This policy explains, in plain language, what data Blackcat collects, why, and the choices you have.",sections:[
+  ["What we collect",["Your account data: first name, username and password (stored securely by our authentication provider, never in plain text).","The school data you add: school name, grading period, minimum grade, subjects, grades, tasks, events and notes.","Basic technical data needed to run the app, such as your language choice and the data cached on your device for offline use. Blackcat does not ask for your email address."]],
+  ["How we use it",["Only to let you sign in, show your data back to you, calculate your averages and sync everything between your devices.","We do not sell your data, we do not use it for advertising, and we do not build profiles about you."]],
+  ["Where it is stored",["Account and synced data are stored with Supabase, our database and authentication provider, with access restricted to your own account.","A copy also stays on your device (browser storage) so the app works offline and opens fast. Signing out removes the session and the local copy of your data from that device."]],
+  ["Cookies and local storage",["Blackcat does not use advertising or tracking cookies. It uses your browser's local storage only for your session, your language choice and offline data."]],
+  ["Sharing",["We share data only with the providers needed to run Blackcat (such as Supabase for storage and authentication), or when required by law. We never share your school data with other users: each account only sees its own data."]],
+  ["Your choices and rights",["You can view and edit your data inside the app, export a backup in Settings, and clear your school data in Settings.","To delete your account and all of its data, contact us at the email below and we will delete it. Because Blackcat has no email sign-in, there is no password recovery: keep your password somewhere safe."]],
+  ["Students and younger users",["Blackcat is made for students. If you are under the age of majority where you live, use Blackcat with the permission of a parent or guardian."]],
+  ["Changes to this policy",["If this policy changes, we will update this page and the date above. Continuing to use Blackcat after a change means you accept the updated policy."]],
+  ["Contact",["Questions about privacy or account deletion: lohanlucasgd@gmail.com"]]]},
+ terms:{title:"Terms of Service",updated:"Last updated: January 2, 2027",intro:"These terms govern your use of Blackcat, a school organizer for grades, tasks and schedule. By creating an account or using Blackcat, you agree to these terms and to our Privacy Policy.",sections:[
+  ["Your account",["You sign in with a username and password. Keep your password secret: you are responsible for everything done with your account.","Blackcat does not collect an email address, so a forgotten password cannot be recovered. Choose a password you will remember and store it safely.","One person per account. The number of accounts may be limited, and registration can close when the limit is reached."]],
+  ["Acceptable use",["Use Blackcat only for your own school organization. Do not try to access other people's accounts or data, break or overload the service, or use it for anything illegal.","Do not upload content that is abusive, infringes someone else's rights, or contains other people's personal data without their permission."]],
+  ["Your content",["Your subjects, grades, tasks, events and notes belong to you. You give Blackcat permission to store and sync them only so the app can work for you.","You can export a backup of your data in Settings at any time. We recommend doing so regularly."]],
+  ["Grades and calculations",["Averages and 'what do I need to score' results are calculations based on the data you enter. They are estimates to help you plan and are not official school records. Always confirm your official grades with your school."]],
+  ["Availability and changes",["Blackcat is provided 'as is', without guarantees that it will always be available or error-free. Features may change, and the service may be interrupted for maintenance.","We may update these terms; the new version will be published on this page with a new date. Continuing to use Blackcat means you accept the updated terms."]],
+  ["Suspension and deletion",["Accounts that abuse the service or break these terms may be suspended or deleted. You can stop using Blackcat at any time and request deletion of your account and data by contacting us."]],
+  ["Liability",["To the extent allowed by law, Blackcat is not liable for lost data, missed deadlines or decisions made based on the app's calculations. Keep your own backup of important information."]],
+  ["Contact",["Questions about these terms: lohanlucasgd@gmail.com"]]]}},
+pt:{
+ privacy:{title:"Política de Privacidade",updated:"Última atualização: 2 de janeiro de 2027",intro:"O Blackcat é um organizador escolar para suas notas, tarefas e agenda. Esta política explica, em linguagem simples, quais dados o Blackcat coleta, por quê, e quais escolhas você tem.",sections:[
+  ["O que coletamos",["Dados da sua conta: primeiro nome, nome de usuário e senha (guardada com segurança pelo nosso provedor de autenticação, nunca em texto puro).","Os dados escolares que você cadastra: nome da escola, período de notas, nota mínima, matérias, notas, tarefas, eventos e anotações.","Dados técnicos básicos para o app funcionar, como seu idioma escolhido e os dados guardados no aparelho para uso offline. O Blackcat não pede seu e-mail."]],
+  ["Como usamos",["Só para você entrar na conta, ver seus dados, calcular suas médias e sincronizar tudo entre seus aparelhos.","Não vendemos seus dados, não usamos para publicidade e não criamos perfis sobre você."]],
+  ["Onde ficam",["A conta e os dados sincronizados ficam no Supabase, nosso provedor de banco de dados e autenticação, com acesso restrito à sua própria conta.","Uma cópia também fica no seu aparelho (armazenamento do navegador) para o app funcionar offline e abrir rápido. Ao sair, a sessão e a cópia local dos seus dados são removidas daquele aparelho."]],
+  ["Cookies e armazenamento local",["O Blackcat não usa cookies de publicidade nem de rastreamento. Usa o armazenamento local do navegador só para sua sessão, seu idioma e os dados offline."]],
+  ["Compartilhamento",["Compartilhamos dados só com os provedores necessários para o Blackcat funcionar (como o Supabase, para armazenamento e autenticação), ou quando a lei exige. Nunca compartilhamos seus dados escolares com outros usuários: cada conta só vê os próprios dados."]],
+  ["Suas escolhas e direitos",["Você pode ver e editar seus dados no app, exportar um backup em Ajustes e limpar seus dados escolares em Ajustes.","Para excluir sua conta e todos os dados dela, fale com a gente no e-mail abaixo e nós excluímos. Como o Blackcat não tem login por e-mail, não há recuperação de senha: guarde sua senha em lugar seguro."]],
+  ["Estudantes e menores de idade",["O Blackcat foi feito para estudantes. Se você é menor de idade onde mora, use o Blackcat com permissão de um pai, mãe ou responsável."]],
+  ["Mudanças nesta política",["Se esta política mudar, atualizamos esta página e a data acima. Continuar usando o Blackcat depois da mudança significa aceitar a política atualizada."]],
+  ["Contato",["Dúvidas sobre privacidade ou exclusão de conta: lohanlucasgd@gmail.com"]]]},
+ terms:{title:"Termos de Serviço",updated:"Última atualização: 2 de janeiro de 2027",intro:"Estes termos regulam o uso do Blackcat, um organizador escolar de notas, tarefas e agenda. Ao criar uma conta ou usar o Blackcat, você concorda com estes termos e com nossa Política de Privacidade.",sections:[
+  ["Sua conta",["Você entra com nome de usuário e senha. Guarde sua senha em segredo: você é responsável por tudo que for feito com sua conta.","O Blackcat não coleta e-mail, então uma senha esquecida não pode ser recuperada. Escolha uma senha que você lembre e guarde em lugar seguro.","Uma pessoa por conta. O número de contas pode ser limitado, e o cadastro pode fechar quando o limite for atingido."]],
+  ["Uso aceitável",["Use o Blackcat só para sua própria organização escolar. Não tente acessar contas ou dados de outras pessoas, quebrar ou sobrecarregar o serviço, nem usar para algo ilegal.","Não envie conteúdo abusivo, que viole direitos de outra pessoa ou contenha dados pessoais de terceiros sem permissão."]],
+  ["Seu conteúdo",["Suas matérias, notas, tarefas, eventos e anotações são suas. Você autoriza o Blackcat a guardar e sincronizar esse conteúdo só para o app funcionar para você.","Você pode exportar um backup dos seus dados em Ajustes quando quiser. Recomendamos fazer isso com frequência."]],
+  ["Notas e cálculos",["As médias e os resultados de 'quanto preciso tirar' são cálculos baseados nos dados que você digita. São estimativas para ajudar no planejamento e não são registros oficiais da escola. Confirme sempre suas notas oficiais com a escola."]],
+  ["Disponibilidade e mudanças",["O Blackcat é oferecido 'como está', sem garantia de estar sempre disponível ou livre de erros. Recursos podem mudar e o serviço pode parar para manutenção.","Podemos atualizar estes termos; a nova versão será publicada nesta página com nova data. Continuar usando o Blackcat significa aceitar os termos atualizados."]],
+  ["Suspensão e exclusão",["Contas que abusarem do serviço ou quebrarem estes termos podem ser suspensas ou excluídas. Você pode parar de usar o Blackcat quando quiser e pedir a exclusão da conta e dos dados falando com a gente."]],
+  ["Responsabilidade",["Na medida permitida pela lei, o Blackcat não se responsabiliza por dados perdidos, prazos perdidos ou decisões tomadas com base nos cálculos do app. Mantenha seu próprio backup das informações importantes."]],
+  ["Contato",["Dúvidas sobre estes termos: lohanlucasgd@gmail.com"]]]}},
+es:{
+ privacy:{title:"Política de Privacidad",updated:"Última actualización: 2 de enero de 2027",intro:"Blackcat es un organizador escolar para tus notas, tareas y agenda. Esta política explica, en lenguaje simple, qué datos recopila Blackcat, por qué y qué opciones tienes.",sections:[
+  ["Qué recopilamos",["Datos de tu cuenta: nombre, nombre de usuario y contraseña (guardada de forma segura por nuestro proveedor de autenticación, nunca en texto plano).","Los datos escolares que agregas: nombre de la escuela, período de notas, nota mínima, materias, notas, tareas, eventos y apuntes.","Datos técnicos básicos para que la app funcione, como tu idioma elegido y los datos guardados en tu dispositivo para uso sin conexión. Blackcat no pide tu correo electrónico."]],
+  ["Cómo los usamos",["Solo para que inicies sesión, veas tus datos, calcules tus promedios y sincronices todo entre tus dispositivos.","No vendemos tus datos, no los usamos para publicidad y no creamos perfiles sobre ti."]],
+  ["Dónde se guardan",["La cuenta y los datos sincronizados se guardan en Supabase, nuestro proveedor de base de datos y autenticación, con acceso restringido a tu propia cuenta.","Una copia también queda en tu dispositivo (almacenamiento del navegador) para que la app funcione sin conexión y abra rápido. Al cerrar sesión, se eliminan la sesión y la copia local de tus datos de ese dispositivo."]],
+  ["Cookies y almacenamiento local",["Blackcat no usa cookies de publicidad ni de rastreo. Usa el almacenamiento local del navegador solo para tu sesión, tu idioma y los datos sin conexión."]],
+  ["Compartir datos",["Compartimos datos solo con los proveedores necesarios para que Blackcat funcione (como Supabase, para almacenamiento y autenticación), o cuando la ley lo exige. Nunca compartimos tus datos escolares con otros usuarios: cada cuenta solo ve sus propios datos."]],
+  ["Tus opciones y derechos",["Puedes ver y editar tus datos en la app, exportar una copia de seguridad en Ajustes y borrar tus datos escolares en Ajustes.","Para eliminar tu cuenta y todos sus datos, escríbenos al correo de abajo y los eliminaremos. Como Blackcat no tiene inicio de sesión por correo, no hay recuperación de contraseña: guarda tu contraseña en un lugar seguro."]],
+  ["Estudiantes y menores de edad",["Blackcat está hecho para estudiantes. Si eres menor de edad donde vives, usa Blackcat con permiso de tu padre, madre o tutor."]],
+  ["Cambios en esta política",["Si esta política cambia, actualizaremos esta página y la fecha de arriba. Seguir usando Blackcat después de un cambio significa aceptar la política actualizada."]],
+  ["Contacto",["Preguntas sobre privacidad o eliminación de cuenta: lohanlucasgd@gmail.com"]]]},
+ terms:{title:"Términos de Servicio",updated:"Última actualización: 2 de enero de 2027",intro:"Estos términos regulan el uso de Blackcat, un organizador escolar de notas, tareas y agenda. Al crear una cuenta o usar Blackcat, aceptas estos términos y nuestra Política de Privacidad.",sections:[
+  ["Tu cuenta",["Inicias sesión con nombre de usuario y contraseña. Guarda tu contraseña en secreto: eres responsable de todo lo que se haga con tu cuenta.","Blackcat no recopila correo electrónico, así que una contraseña olvidada no se puede recuperar. Elige una contraseña que recuerdes y guárdala en un lugar seguro.","Una persona por cuenta. El número de cuentas puede ser limitado y el registro puede cerrarse cuando se alcance el límite."]],
+  ["Uso aceptable",["Usa Blackcat solo para tu propia organización escolar. No intentes acceder a cuentas o datos de otras personas, romper o sobrecargar el servicio, ni usarlo para algo ilegal.","No subas contenido abusivo, que viole derechos de otra persona o contenga datos personales de terceros sin su permiso."]],
+  ["Tu contenido",["Tus materias, notas, tareas, eventos y apuntes son tuyos. Autorizas a Blackcat a guardarlos y sincronizarlos solo para que la app funcione para ti.","Puedes exportar una copia de seguridad de tus datos en Ajustes cuando quieras. Recomendamos hacerlo con frecuencia."]],
+  ["Notas y cálculos",["Los promedios y los resultados de 'cuánto necesito sacar' son cálculos basados en los datos que ingresas. Son estimaciones para ayudarte a planificar y no son registros oficiales de la escuela. Confirma siempre tus notas oficiales con tu escuela."]],
+  ["Disponibilidad y cambios",["Blackcat se ofrece 'tal cual', sin garantía de estar siempre disponible o libre de errores. Las funciones pueden cambiar y el servicio puede interrumpirse por mantenimiento.","Podemos actualizar estos términos; la nueva versión se publicará en esta página con una nueva fecha. Seguir usando Blackcat significa aceptar los términos actualizados."]],
+  ["Suspensión y eliminación",["Las cuentas que abusen del servicio o incumplan estos términos pueden ser suspendidas o eliminadas. Puedes dejar de usar Blackcat cuando quieras y pedir la eliminación de tu cuenta y tus datos escribiéndonos."]],
+  ["Responsabilidad",["En la medida permitida por la ley, Blackcat no se responsabiliza por datos perdidos, plazos perdidos ni decisiones tomadas con base en los cálculos de la app. Guarda tu propia copia de seguridad de la información importante."]],
+  ["Contacto",["Preguntas sobre estos términos: lohanlucasgd@gmail.com"]]]}}
+};
+function legalHtml(kind){const lang=["pt","es"].includes(localStorage.getItem("blackcat-lang"))?localStorage.getItem("blackcat-lang"):"en";
+ const d=LEGAL[lang][kind],other=kind==="privacy"?"terms":"privacy",od=LEGAL[lang][other];
+ const back={en:"Back",pt:"Voltar",es:"Volver"}[lang];
+ return`<div class="legal"><button type="button" class="legal-back" onclick="legalBack()" aria-label="${back}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <p class="legal-eyebrow">BLACKCAT</p><h1>${d.title}</h1><p class="legal-updated">${d.updated}</p>
+ <div class="legal-intro">${d.intro}</div>
+ ${d.sections.map(([h,ps])=>`<section><h2>${h}</h2>${ps.length>1?`<ul>${ps.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p>${ps[0]}</p>`}</section>`).join("")}
+ <div class="legal-foot"><button class="btn g" data-go="${other}">${od.title}</button><button class="btn" onclick="legalBack()">${back}</button></div></div>`}
 function settings(){return`<button class="ic" onclick="go('home')">‹ Início</button><h1>Ajustes</h1>
  <div class="card item" onclick="setup()"><div class="row"><span>Perfil, escola e fórmula das médias</span><span class="mut">›</span></div></div>
  <div class="card"><b>Idioma</b><div class="seg" style="margin-top:10px">${[["en","English"],["pt","Português"],["es","Español"]].map(([c,n])=>`<label><input type="radio" name="lang" value="${c}" ${(localStorage.getItem("blackcat-lang")||"en")===c?"checked":""} onchange="setLang('${c}')"><span>${n}</span></label>`).join("")}</div></div>
  <div class="card item" onclick="exportData()"><div class="row"><span>Exportar backup</span><span class="mut">›</span></div></div>
  <div class="card"><label style="margin:0">Restaurar backup<input type="file" accept="application/json" onchange="importData(this.files[0])"></label></div>
  <div class="card"><b>Uso sem internet</b><p class="mut" style="margin:4px 0 0">${navigator.serviceWorker&&navigator.serviceWorker.controller?"Pronto. O que você lançar sem internet fica guardado e sincroniza sozinho quando a conexão voltar.":"Abra o app uma vez com internet para ele ficar pronto para uso offline."}</p></div>
+ <div class="card item" onclick="go('terms')"><div class="row"><span>Termos de Serviço</span><span class="mut">›</span></div></div>
+ <div class="card item" onclick="go('privacy')"><div class="row"><span>Política de Privacidade</span><span class="mut">›</span></div></div>
  <div class="card"><b>Conta</b><p class="mut" style="margin:4px 0 0">${S.user.username?"@"+esc(S.user.username):esc(S.user.name||"")}</p><button class="btn g" style="width:100%;margin-top:12px" onclick="logout()">Sair</button></div>
- <button class="btn d" style="margin-top:14px" onclick="confirmDo('Apagar todos os dados?',()=>{const prof=S.user,known=S.known,del=S.del,q=S.q;S=blank();S.user=prof;S.known=known;S.del=del;S.q=q;view={p:'home'}})">Limpar dados</button>
+ <button class="btn d" style="margin-top:14px" onclick="confirmDo('Apagar todos os dados?',()=>{const prof=S.user,known=S.known,del=S.del,q=S.q;S=blank();S.user=prof;S.known=known;S.del=del;S.q=q;go('home')})">Limpar dados</button>
  <p class="mut" style="margin-top:20px">Seus dados ficam salvos na sua conta e neste aparelho. Exporte um backup de vez em quando.</p>`}
 function setLang(c){localStorage.setItem("blackcat-lang",c);if(S.user){S.user.lang=c;save()}setTimeout(()=>location.reload(),350)}
 function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="study-os-backup-"+today()+".json";a.click()}
@@ -751,7 +864,7 @@ async function ensureFresh(){if(SESSION&&SESSION.expires_at-Date.now()<60000&&na
 async function killSession(){if(sessionDead)return;sessionDead=true;const key=stateKey(),pend=S.q.length;
  saveSession(null);S=blank();view={p:"home"};
  try{if(!pend)await DB.del(key)}catch(e){}
- history.replaceState({auth:"login"},"",location.pathname+location.search+"#login");
+ view={p:"login"};setRoute("login",null,"replace");lastRouteKey=location.hash;
  renderAuth("login","Sua sessão expirou. Entre de novo.",false)}
 async function validateSession(){if(!SESSION||!navigator.onLine)return !!SESSION;
  await ensureFresh();if(!SESSION)return false;
@@ -784,7 +897,7 @@ async function sync(){if(!syncOn()||syncing||!navigator.onLine||document.querySe
    else{const t=S.del.find(x=>x.k===kind&&x.id===id);if(t){items.push({kind,id,data:null,updated_at:t.t,deleted:true});sent[k]=t.t}}});
   const res=await rpc("sync_items_user",{p_since:S.seq||0,p_items:items});
   S.q=S.q.filter(k=>{if(!(k in sent))return true;const[kind,id]=kid(k);let cur;if(kind==="user")cur=S.user?._u;else{const it=S[kind].find(x=>x.id===id);cur=it?it._u:(S.del.find(x=>x.k===kind&&x.id===id)||{}).t}return cur!==sent[k]});
-  const ch=applyRemote(res.items||[]);S.seq=res.seq??S.seq;await DB.set(S,stateKey());if(ch&&S.user&&!document.activeElement?.matches("#app input,#app textarea"))render();setSync("ok")}
+  const ch=applyRemote(res.items||[]);S.seq=res.seq??S.seq;await DB.set(S,stateKey());if(ch&&S.user&&!["login","register","complete","privacy","terms"].includes(view.p)&&!document.activeElement?.matches("#app input,#app textarea"))render();setSync("ok")}
  catch(e){setSync("off")}finally{syncing=false}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",sync);setInterval(sync,15000);
 
@@ -794,18 +907,30 @@ function seed(profile,subjects){const s=blank();s.user={formula:"simple",tw:Arra
  s.subjects=subjects.map(n=>{const o={id:uid(),name:n,teacher:""};o._h=hOf(o);o._u=Date.now();return o});
  s.user._h=hOf(s.user);s.user._u=Date.now();s.known=s.subjects.map(x=>"subjects:"+x.id);s.q=["user:me",...s.known];return s}
 let authMode="login";
-function renderAuth(mode,msg,push=true){authMode=mode;$("#nav").innerHTML="";
- if(push&&!SESSION){const st={auth:mode};if(history.state?.auth!==mode)history.pushState(st,"",location.pathname+location.search+"#"+mode)}
+function renderAuth(mode,msg,push=true){authMode=mode;view={p:mode,tab:view.tab,m:view.m,day:view.day};$("#nav").innerHTML="";
+ if(push)setRoute(mode);lastRouteKey=location.hash;
  $("#app").innerHTML=mode==="register"?registerHtml():mode==="complete"?completeHtml():loginHtml(msg);
  if(mode==="register"||mode==="complete")wireRegister(mode==="complete");else wireLogin()}
-addEventListener("popstate",e=>{if(SESSION)return;renderAuth(e.state?.auth==="register"?"register":"login",null,false)});
+function applyRoute(){const r=parseRoute();
+ if(!r.p){go(SESSION&&S.user&&S.user.complete?"home":"login",null,{replace:true});return}
+ const key=location.hash;if(key===lastRouteKey&&document.querySelector("#app>*"))return;lastRouteKey=key;
+ if(r.p==="privacy"||r.p==="terms"){legalReturn=null;view={p:r.p,tab:view.tab,m:view.m,day:view.day,open:{}};render();scrollTo(0,0);return}
+ if(r.p==="login"){renderAuth("login",null,false);scrollTo(0,0);return}
+ if(r.p==="register"||r.p==="complete"){
+   if(SESSION&&S.user&&S.user.complete){go("home",null,{replace:true});return}
+   renderAuth(SESSION?"complete":r.p,null,false);scrollTo(0,0);return}
+ if(!SESSION){setRoute("login",null,"replace");lastRouteKey=location.hash;renderAuth("login",null,false);return}
+ view={p:r.p,id:r.id,tab:view.tab,m:view.m,day:view.day,open:{}};
+ if(S.user)render();scrollTo(0,0)}
+addEventListener("popstate",applyRoute);
+addEventListener("hashchange",applyRoute);
 function loginHtml(msg){return`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title login"><span>Suas notas,</span><span>sem a</span><span>bagunça.</span></h1>
  <div class="card">
  <div class="field"><label class="sr-only" for="li-user">Usuário</label><input id="li-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Seu usuário"></div>
  <div class="field"><label class="sr-only" for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password" placeholder="•••••••••"><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
  <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button></div>
  <p class="auth-foot"><span>Novo aqui?</span> <button class="link" id="li-reg">Registre-se grátis!</button></p>
- <p class="auth-legal">Você reconhece que leu e concorda com nossos<br><span>Termos de Serviço</span> e nossa <a href="privacidade.html">Política de Privacidade</a>.</p></div></main></div>`}
+ <p class="auth-legal">Você reconhece que leu e concorda com nossos<br><button type="button" class="link" onclick="go('terms')">Termos de Serviço</button> <span>e nossa</span> <button type="button" class="link" onclick="go('privacy')">Política de Privacidade</button>.</p></div></main></div>`}
 function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4].includes(cu.periods)?cu.periods:3;const defaults=["Matemática","Inglês","Física"];return`<div class="auth"><button type="button" class="auth-back" id="auth-back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><main class="auth-main"><div class="auth-box register"><h1 class="auth-title">Registrar</h1>
  <div class="card">
  <div class="field"><label class="sr-only" for="rg-name">Seu nome</label><input id="rg-name" autocomplete="given-name" placeholder="Seu primeiro nome" value="${complete?esc(cu.name&&!cu.name.includes("@")?cu.name:""):""}"></div>
@@ -830,7 +955,8 @@ function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4
   <div class="drawer" id="rg-drawer"><div><div class="drawer-inner"><div class="subject-chips pool" id="rg-pool"></div><div class="custom-row"><label class="sr-only" for="rg-custom">Outra matéria</label><input id="rg-custom" placeholder="Nome da matéria"><button class="btn" id="rg-add" type="button">Adicionar</button></div></div></div></div>
   <button class="add-custom" id="rg-add-custom" type="button" aria-expanded="false" aria-controls="rg-drawer">+ Adicionar personalizada</button>
  </section>
- <p class="err" id="rg-err" role="alert"></p><button class="btn" id="rg-go">Criar minha conta!</button></div>
+ <p class="err" id="rg-err" role="alert"></p><button class="btn" id="rg-go">Criar minha conta!</button>
+ <p class="auth-legal-reg"><button type="button" class="link" onclick="go('terms')">Termos de Serviço</button> · <button type="button" class="link" onclick="go('privacy')">Política de Privacidade</button></p></div>
  ${complete?`<p class="auth-foot"><button class="link" id="rg-back">Sair</button></p>`:``}</div></main></div>`}
 function completeHtml(){return registerHtml(true).replace(">Registrar<",">Complete seu cadastro<").replace('id="rg-go">Criar minha conta!','id="rg-go">Salvar e entrar')}
 function wireShow(scope){scope.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.show);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Mostrar":"Ocultar"})}
@@ -872,7 +998,7 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user"),rg
  $("#rg-add").onclick=addCustom;
  $("#rg-custom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustom()}});
  const rb=$("#rg-back");if(rb)rb.onclick=()=>complete?logout():history.back();
- const ab=$("#auth-back");if(ab)ab.onclick=()=>{if(complete){logout();return}const a=document.querySelector(".auth");if(a)a.classList.add("leaving");setTimeout(()=>renderAuth("login"),160)};
+ const ab=$("#auth-back");if(ab)ab.onclick=()=>{if(complete){logout();return}const a=document.querySelector(".auth");if(a)a.classList.add("leaving");setTimeout(()=>history.back(),160)};
  $("#rg-go").onclick=async()=>{const err=$("#rg-err"),btn=$("#rg-go");
   const name=$("#rg-name").value.trim().split(/\s+/)[0],username=$("#rg-user").value.trim(),email=emailFor(username),pass=$("#rg-pass").value,pass2=$("#rg-pass2").value;
   const school=$("#rg-school").value.trim(),year=$("#rg-year").value.trim(),per=+$('input[name="rg-periods"]:checked').value,min=num($("#rg-min").value);
@@ -901,13 +1027,16 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user"),rg
     S.user={...S.user,name,username,school,year,min,periods:per,complete:true,
      tw:Array.from({length:per},(_,i)=>(S.user.tw||[])[i]||1),vq:Math.min(S.user.vq||1,per)}}
    else S=seed({name,username,school,year,min,periods:per,complete:true},subjects);
-   view={p:"home"};history.replaceState({auth:"login"},"",location.pathname+location.search);
+   view={p:"home"};setRoute("login",null,"replace");setRoute("home");lastRouteKey=location.hash;
    await DB.set(S,stateKey());save();render();sync()}
   catch(e){if(/já tem conta|already/i.test(e.message)){userFree=false;updUser();rgUser.focus();rgUser.scrollIntoView({block:"center",behavior:"smooth"})}else err.textContent=e.message;btn.disabled=false;btn.textContent=complete?"Salvar e entrar":"Criar minha conta!"}}}
 async function enterApp(){sessionDead=false;
+ const want=["home","cal","tasks","notes","subject","settings","privacy","terms"].includes(view.p)?view:{p:"home"};
  const d=await DB.get(stateKey()).catch(()=>null);
- S=d&&d.v===4?{...blank(),...d}:blank();view={p:"home"};
- if(S.user&&S.user.complete)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`}
+ S=d&&d.v===4?{...blank(),...d}:blank();view=want;
+ if(S.user&&S.user.complete)render();
+ else if(view.p==="privacy"||view.p==="terms")render();
+ else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`}
  if(!(await validateSession()))return;
  await sync();if(!SESSION)return;
  let uname=null;try{uname=await rpc("my_username",{})}catch(e){if(!SESSION)return}
@@ -915,13 +1044,18 @@ async function enterApp(){sessionDead=false;
  const profOk=S.user&&S.user.complete&&S.user.username&&S.user.name&&S.user.school&&S.subjects.length;
  if(!profOk){if(!S.user)S=seed({name:"",school:"",year:"",min:6,periods:3},[]);
    if(uname)S.user.username=uname;
-   await DB.set(S,stateKey());renderAuth("complete",null,false);return}
+   await DB.set(S,stateKey());
+   if(view.p==="privacy"||view.p==="terms"){render();return}
+   setRoute("complete",null,"replace");renderAuth("complete",null,false);return}
  if(S.user.lang&&localStorage.getItem("blackcat-lang-v2")&&localStorage.getItem("blackcat-lang")!==S.user.lang){localStorage.setItem("blackcat-lang",S.user.lang);location.reload();return}
+ if(location.hash==="#login"||location.hash==="#register"||location.hash==="#complete"||!location.hash){
+   if(location.hash!=="#login")setRoute("login",null,"replace");
+   view={p:"home"};setRoute("home");lastRouteKey=location.hash}
  render()}
 async function logout(){const key=stateKey();await sync();
  if(S.q.length&&!confirm("Há alterações que ainda não sincronizaram. Sair vai apagá-las. Sair mesmo assim?"))return;
  try{if(SESSION)await authFetch("/logout",{},SESSION.access_token)}catch(e){}
- saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"home"};history.replaceState({auth:"login"},"",location.pathname+location.search+"#login");renderAuth("login",null,false)}
+ saveSession(null);await DB.del(key).catch(()=>{});S=blank();view={p:"login"};setRoute("login",null,"replace");lastRouteKey=location.hash;renderAuth("login",null,false)}
 
 /* ===== Deslizar da direita para a esquerda = excluir ===== */
 let sx=0,sy=0,sc=null,dx=0,lk=null;
@@ -941,7 +1075,15 @@ document.addEventListener("keydown",e=>{const typing=/INPUT|TEXTAREA|SELECT/.tes
  if(typing||e.metaKey||e.ctrlKey||e.altKey||!S.user)return;const M={1:"home",2:"cal",3:"tasks",4:"notes"};if(M[e.key])go(M[e.key]);else if(e.key==="n"){e.preventDefault();taskForm()}});
 addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>46),{passive:true});
 /* ===== Início ===== */
-(async()=>{if(SESSION){await enterApp()}else{const m=location.hash==="#register"?"register":"login";history.replaceState({auth:m},"",location.pathname+location.search+"#"+m);renderAuth(m,null,false)}})().catch(()=>renderAuth("login",null,false));
+(async()=>{const r=parseRoute();
+ if(SESSION){const target=r.p&&!["login","register","complete"].includes(r.p)?r:{p:"home"};
+   setRoute("login",null,"replace");if(target.p!=="home")setRoute("home");setRoute(target.p,target.id);
+   view={p:target.p,id:target.id};lastRouteKey=location.hash;await enterApp()}
+ else if(r.p==="register"||r.p==="privacy"||r.p==="terms"){
+   setRoute("login",null,"replace");setRoute(r.p);view={p:r.p};lastRouteKey=location.hash;
+   if(r.p==="register")renderAuth("register",null,false);else render()}
+ else{setRoute("login",null,"replace");lastRouteKey=location.hash;renderAuth("login",null,false)}
+})().catch(()=>{if(!SESSION)renderAuth("login",null,false)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
 </script>
 <script>
