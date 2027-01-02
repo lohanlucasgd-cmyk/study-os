@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Blackcat">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -436,6 +437,70 @@ body:has(.auth):before{display:none}
 .subject-chips{gap:6px}.subject-chips .chip-label{min-height:25px;padding:3px 7px;font-size:13px;background:#2b2b2d;color:#fff}
 .add-custom{margin:auto 0 0 auto;padding:5px 1px 0;font-size:13.5px}
 @media(max-width:430px){.auth-main{padding:24px 16px 20px}.auth-title{font-size:54px}.auth-title.login{font-size:43px;margin-top:34px}.auth-box{min-height:calc(100dvh - 44px)}}
+
+/* ===== Blackcat auth Figma Urbanist v43 (medidas Figma 2x / 2) ===== */
+body:has(.auth){background:#0a0a0a}
+body:has(.auth):before{display:none}
+.auth{position:relative;isolation:isolate;overflow:hidden;background:#0c0c0c;font-family:"Urbanist",-apple-system,"Helvetica Neue",Arial,sans-serif}
+.auth:before{content:"";position:absolute;inset:0;z-index:-2;background:
+ radial-gradient(560px 460px at 6% 102%,rgba(255,255,255,.14),rgba(255,255,255,.045) 42%,transparent 72%),
+ radial-gradient(560px 460px at 98% -4%,rgba(255,255,255,.11),rgba(255,255,255,.035) 44%,transparent 72%),
+ radial-gradient(760px 620px at 50% 42%,#141414 0%,#0e0e0e 46%,#0a0a0a 100%)}
+.auth:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.05;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.auth,.auth input,.auth button,.auth label{font-family:"Urbanist",-apple-system,"Helvetica Neue",Arial,sans-serif}
+.auth-main{position:relative;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;padding:64px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.auth-box{width:min(354px,100%);min-height:calc(100dvh - 92px);display:flex;flex-direction:column;margin:0 auto;text-align:center}
+.auth-box.register{width:min(365px,100%);min-height:0;display:block}
+.auth-title.login{font-size:56px;line-height:1.02;font-weight:600;letter-spacing:-.02em;color:#fff;text-align:center;margin:18px 0 30px}
+.auth-title.login span{display:block}
+.auth-title.login span:nth-child(3){font-style:italic}
+.auth-title{font-size:56px;line-height:1.02;font-weight:600;letter-spacing:-.02em;color:#fff;text-align:center;margin:0 0 26px}
+.auth .card{text-align:left}
+.auth .field{margin-top:14px}.auth .field:first-child{margin-top:0}
+.auth input{width:100%;height:48.5px;min-height:48.5px;border-radius:13px;background:#0d0d0d!important;border:1px solid #4a4a4a;padding:0 18px;color:#fff;font-size:15px;font-weight:500;box-shadow:none;outline:none}
+.auth input::placeholder{color:#606060;opacity:1;font-weight:500}
+.auth input:focus{background:#0d0d0d!important;border-color:#8a8a8a;box-shadow:none;outline:none}
+.auth .pw input{padding-right:18px}
+.auth .btn{width:100%;height:48.5px;min-height:48.5px;margin-top:34px;border-radius:13px;background:#fff;color:#000;font-size:17px;font-weight:600;letter-spacing:0;box-shadow:none}
+.auth .btn:hover{background:#fff}
+.auth-foot{margin-top:14px;color:#9a9a9a;font-size:15px;font-weight:500;text-align:center}
+.auth-foot .link{padding:2px;color:#fff;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:0}
+.auth-legal{margin:auto auto 0;padding-top:64px;max-width:330px;color:#bdbdbd;font-size:11px;line-height:1.45;text-align:center;font-weight:500}
+.auth-legal a,.auth-legal span{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.auth .req{margin:5px 2px 0;font-size:12.5px;line-height:1.25}
+.auth .ferr{margin:5px 2px 0;font-size:12.5px;line-height:1.25}
+/* registro */
+.auth-box.register .field{margin-top:8px}.auth-box.register .field:first-child{margin-top:0}
+.auth-box.register input{height:43px;min-height:43px;border-radius:13px;font-size:14.5px;padding:0 16px}
+.auth .pair{gap:6px;margin-top:8px}
+.auth .pair input{padding:0 14px}
+.grading{margin-top:14px;text-align:center}
+.grading-title{font-size:15.5px;font-weight:500;color:#fff;margin:0 0 6px}
+.period-radios{column-gap:30px;row-gap:1px}
+.period-radios label{font-size:14.5px;font-weight:500;color:#fff;min-height:23px;gap:6px}
+.period-radios input{width:13px!important;height:13px;min-height:13px;border:1.5px solid #cfcfcf;background:transparent!important;padding:0}
+.min-grade{margin-top:8px;font-size:15px;font-weight:500;color:#fff;gap:7px}
+.min-grade input{width:118px;height:31px;min-height:31px;border-radius:3px;font-size:14px;text-align:center;padding:0 9px}
+.subject-box{margin-top:14px;min-height:96px;padding:12px 13px 10px;border:1px solid #4a4a4a;border-radius:14px;background:rgba(13,13,13,.55);display:flex;flex-direction:column;text-align:center}
+.subject-box h2{font-size:14.5px;font-weight:500;color:#fff;margin:0 0 10px;text-transform:none;letter-spacing:0}
+.subject-chips{gap:6px}
+.subject-chips .chip-label{min-height:25px;padding:3px 7px;border-radius:6px;background:#2a2a2a;border:0;color:#fff;font-size:13px;font-weight:500}
+.subject-chips input:checked+.chip-label{background:#2a2a2a;color:#fff}
+.add-custom{margin:auto 0 0 auto;padding:5px 1px 0;font-size:13.5px;font-weight:500;color:#fff}
+.auth-box.register .btn{width:min(300px,100%);height:48px;min-height:48px;display:block;margin:18px auto 0;border-radius:13px;font-size:16.5px}
+@media(min-width:900px){
+ .auth-main{padding-top:72px}
+ .auth-title.login{font-size:64px}
+}
+@media(max-width:430px){
+ .auth-main{padding:44px 17px calc(24px + env(safe-area-inset-bottom,0px))}
+ .auth-box{min-height:calc(100dvh - 68px)}
+ .auth-title.login{font-size:50px;margin:8px 0 28px}
+ .auth-title{font-size:52px;margin-bottom:24px}
+ .auth .pair{gap:6px}.auth .pair input{font-size:14px;padding:0 12px}
+ .period-radios{column-gap:22px}
+ .auth-legal{padding-top:52px}
+}
 </style>
 </head>
 <body>
@@ -714,7 +779,7 @@ function loginHtml(msg){return`<div class="auth"><main class="auth-main"><div cl
  <div class="field"><label class="sr-only" for="li-user">Usuário</label><input id="li-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Seu usuário"></div>
  <div class="field"><label class="sr-only" for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password" placeholder="Senha"></div></div>
  <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button></div>
- <p class="auth-foot">Novo aqui? <button class="link" id="li-reg">Registre-se grátis!</button></p>
+ <p class="auth-foot">Não tem uma conta? <button class="link" id="li-reg">Registrar</button></p>
  <p class="auth-legal">Você reconhece que leu e concorda com nossos <span>Termos de Serviço</span> e nossa <a href="privacidade.html">Política de Privacidade</a>.</p></div></main></div>`}
 function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4].includes(cu.periods)?cu.periods:3;const defaults=["Matemática","Inglês","Física"];return`<div class="auth"><main class="auth-main"><div class="auth-box register"><h1 class="auth-title">Registrar</h1>
  <div class="card">
