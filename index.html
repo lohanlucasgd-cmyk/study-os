@@ -565,6 +565,15 @@ html:has(.auth .register),html:not(:has(.auth)){overflow-y:auto;overscroll-behav
 body:has(.auth .register),body:not(:has(.auth)):not(:has(.sheet)){overflow:visible!important;overscroll-behavior-y:auto;height:auto!important;min-height:100dvh;position:static!important;top:auto!important;left:auto!important;right:auto!important}
 .auth:has(.register),.auth:has(.register) .auth-main,.auth-box.register{overflow:visible!important}
 #bc-bg{pointer-events:none!important}
+/* ===== Troca de aba sem piscar =====
+   Nada de fade/slide de entrada a cada render: o conteudo troca direto,
+   sem passar por opacity:0. O canvas do fundo fica montado e visivel
+   (mais discreto dentro do app), entao ele nao some nem reinicia. */
+#app.pg>*,#app:not(:has(.auth))>*,#app.push,.auth-title,.auth .card>*,.auth-foot,.auth-legal,.auth .err,.auth .ferr,.auth .req{animation:none!important}
+.bar i,.trk i,#app.pg .bar i,#app.pg .trk i{animation:none!important}
+.auth-main{transition:none!important}
+#bc-bg{opacity:1;transition:opacity .35s ease}
+body:not(:has(.auth)) #bc-bg{display:block;opacity:.45}
 </style>
 </head>
 <body>
@@ -689,22 +698,27 @@ function go(p,id,opts){opts=opts||{};if(p==="privacy"||p==="terms")legalReturn=v
  if(opts.push!==false)setRoute(p,id,opts.replace?"replace":"push");
  lastRouteKey=location.hash;
  if(p==="login"||p==="register"||p==="complete"){renderAuth(p,null,false);scrollTo(0,0);return}
- const a=$("#app");a.classList.remove("pg");render();void a.offsetWidth;a.classList.toggle("push",p==="subject");a.classList.add("pg");clearTimeout(go.t);go.t=setTimeout(()=>a.classList.remove("pg"),900);scrollTo(0,0)}
+ render();scrollTo(0,0)}
 function legalBack(){history.back()}
-function buildNav(base){
- $("#nav").innerHTML=`<button class="sb-only srch" onclick="palette()"><span>Buscar…</span></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 14</span></div>`;
+function clearNav(){const n=$("#nav");if(n.innerHTML){n.innerHTML="";delete n.dataset.built}}
+function buildNav(base){const nav=$("#nav");
+ if(nav.dataset.built){nav.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===base||(b.dataset.go==="settings"&&view.p==="settings")));const st=nav.querySelector(".sync-t");if(st&&st.dataset.pt!==synTxt()){st.dataset.pt=synTxt();st.textContent=synTxt()}return}
+ nav.dataset.built="1";
+ nav.innerHTML=`<button class="sb-only srch" onclick="palette()"><span>Buscar…</span></button><div class="sb-only lab">Plataforma</div>`+TABS.map(([k,n],i)=>`<button class="${base===k?"on":""}" data-go="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span><kbd class="sb-only">${i+1}</kbd></button>`).join("")+`<div class="sb-only lab">Sistema</div><button class="sb-only ${view.p==="settings"?"on":""}" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></button><div class="sb-only sfoot"><span class="sync-t">${synTxt()}</span><span>versão 14</span></div>`;
 }
+let lastRenderKey="",lastRenderHtml="";
+function swapApp(key,html){if(key===lastRenderKey&&html===lastRenderHtml&&document.querySelector("#app>*"))return;lastRenderKey=key;lastRenderHtml=html;$("#app").innerHTML=html}
 function render(){if(!document.querySelector(".sheet"))unlockScroll(false);
  if(view.p==="login"||view.p==="register"||view.p==="complete"){if(authMode!==view.p||!document.querySelector(".auth"))renderAuth(view.p,null,false);return}
  if(view.p==="privacy"||view.p==="terms"){
-   if(SESSION&&S.user&&S.user.complete)buildNav("");else $("#nav").innerHTML="";
-   $("#app").innerHTML=legalHtml(view.p);return}
+   if(SESSION&&S.user&&S.user.complete)buildNav("");else clearNav();
+   swapApp(view.p,legalHtml(view.p));return}
  if(!SESSION){view={p:"login"};renderAuth("login",null,false);return}
- if(!S.user){$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`;$("#nav").innerHTML="";return}
+ if(!S.user){$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`;clearNav();return}
  if(!S.user.complete){view={p:"complete"};renderAuth("complete",null,false);return}
  const base=view.p==="subject"?"notes":view.p==="settings"?"":view.p;
  buildNav(base);
- $("#app").innerHTML=({home,cal,tasks,notes,subject,settings})[view.p]()+`<p class="mut" style="text-align:center;margin-top:36px;font-size:12px">BLACKCAT · versão 14</p>`}
+ swapApp(view.p+"/"+(view.id||""),({home,cal,tasks,notes,subject,settings})[view.p]()+`<p class="mut" style="text-align:center;margin-top:36px;font-size:12px">BLACKCAT · versão 14</p>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go,b.dataset.id)});
 
 /* ===== Telas ===== */
@@ -927,9 +941,9 @@ function seed(profile,subjects){const s=blank();s.user={formula:"simple",tw:Arra
  s.subjects=subjects.map(n=>{const o={id:uid(),name:n,teacher:""};o._h=hOf(o);o._u=Date.now();return o});
  s.user._h=hOf(s.user);s.user._u=Date.now();s.known=s.subjects.map(x=>"subjects:"+x.id);s.q=["user:me",...s.known];return s}
 let authMode="login";
-function renderAuth(mode,msg,push=true){authMode=mode;view={p:mode,tab:view.tab,m:view.m,day:view.day};$("#nav").innerHTML="";
+function renderAuth(mode,msg,push=true){authMode=mode;view={p:mode,tab:view.tab,m:view.m,day:view.day};clearNav();
  if(push)setRoute(mode);lastRouteKey=location.hash;
- $("#app").innerHTML=mode==="register"?registerHtml():mode==="complete"?completeHtml():loginHtml(msg);
+ lastRenderKey="";lastRenderHtml="";$("#app").innerHTML=mode==="register"?registerHtml():mode==="complete"?completeHtml():loginHtml(msg);
  if(mode==="register"||mode==="complete")wireRegister(mode==="complete");else wireLogin()}
 function applyRoute(){const r=parseRoute();
  if(!r.p){go(SESSION&&S.user&&S.user.complete?"home":"login",null,{replace:true});return}
@@ -981,7 +995,7 @@ function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4
 function completeHtml(){return registerHtml(true).replace(">Registrar<",">Complete seu cadastro<").replace('id="rg-go">Criar minha conta!','id="rg-go">Salvar e entrar')}
 function wireShow(scope){scope.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.show);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Mostrar":"Ocultar"})}
 function wireLogin(){wireShow(document);
- $("#li-reg").onclick=()=>{document.querySelector(".auth").classList.add("leaving");setTimeout(()=>{renderAuth("register");scrollTo(0,0)},180)};
+ $("#li-reg").onclick=()=>{renderAuth("register");scrollTo(0,0)};
  const liUser=$("#li-user");liUser.addEventListener("input",()=>{const v=liUser.value.replace(/[^a-z0-9]/g,"").slice(0,12);if(liUser.value!==v)liUser.value=v});
  const go=async()=>{const user=$("#li-user").value.trim(),pass=$("#li-pass").value,err=$("#li-err"),btn=$("#li-go");
   if(!user||!pass){err.textContent="Digite usuário e senha.";return}
@@ -1022,7 +1036,7 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user"),rg
  $("#rg-add").onclick=addCustom;
  $("#rg-custom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustom()}});
  const rb=$("#rg-back");if(rb)rb.onclick=()=>complete?logout():history.back();
- const ab=$("#auth-back");if(ab)ab.onclick=()=>{if(complete){logout();return}const a=document.querySelector(".auth");if(a)a.classList.add("leaving");setTimeout(()=>history.back(),160)};
+ const ab=$("#auth-back");if(ab)ab.onclick=()=>{if(complete){logout();return}history.back()};
  $("#rg-go").onclick=async()=>{const err=$("#rg-err"),btn=$("#rg-go");
   const name=$("#rg-name").value.trim().split(/\s+/)[0],username=$("#rg-user").value.trim(),email=emailFor(username),pass=$("#rg-pass").value,pass2=$("#rg-pass2").value;
   const school=$("#rg-school").value.trim(),year=$("#rg-year").value.trim(),per=+$('input[name="rg-periods"]:checked').value,min=num($("#rg-min").value);
@@ -1060,7 +1074,7 @@ async function enterApp(){sessionDead=false;
  S=d&&d.v===4?{...blank(),...d}:blank();view=want;
  if(S.user&&S.user.complete)render();
  else if(view.p==="privacy"||view.p==="terms")render();
- else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`}
+ else{clearNav();$("#app").innerHTML=`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title">Blackcat</h1><p class="sub">Carregando seus dados…</p></div></main></div>`}
  if(!(await validateSession()))return;
  await sync();if(!SESSION)return;
  let uname=null;try{uname=await rpc("my_username",{})}catch(e){if(!SESSION)return}
@@ -1113,21 +1127,22 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)
 <script>
 /* Fundo do login/registro: malha de pontos com ondas, ligações e pulsos */
 (()=>{const c=document.createElement("canvas");c.id="bc-bg";c.setAttribute("aria-hidden","true");document.body.prepend(c);
-const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)"),coarse=matchMedia("(pointer: coarse)");let w,h,last=0,next=0,pulses=[],drawn=false;
+const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)"),coarse=matchMedia("(pointer: coarse)");let w=0,h=0,last=0,next=0,pulses=[],vt=0,prev=0;
 const isMobile=()=>coarse.matches||innerWidth<820;
-const size=()=>{const d=isMobile()?1:Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0;drawn=false};
+const size=()=>{const d=isMobile()?1:Math.min(devicePixelRatio||1,2);if(innerWidth===w&&Math.abs(innerHeight-h)<120)return;w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0};
 addEventListener("resize",size);size();
-addEventListener("pointerdown",e=>{pulses.push({x:e.clientX,y:e.clientY,t:performance.now()})},{passive:true});
+addEventListener("pointerdown",e=>{if(document.querySelector(".auth"))pulses.push({x:e.clientX,y:e.clientY,t:vt})},{passive:true});
 const draw=now=>{requestAnimationFrame(draw);
- const mob=isMobile();
- if(!document.querySelector(".auth")){drawn=false;return}
- if(now-last<(mob?50:33)||(still.matches&&last))return;last=now;
- const t=still.matches?0:now/1000,g=mob?38:28;
- if(!still.matches&&now>next){next=now+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:now})}
- pulses=pulses.filter(p=>now-p.t<3000);x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle="#fff";x.lineWidth=.7;
+ const mob=isMobile(),auth=!!document.querySelector(".auth");
+ if(auth&&prev)vt+=Math.min(50,now-prev);prev=now;
+ if(!auth)return; /* mantem o ultimo frame: fundo nao some nem reinicia */
+ if(vt-last<(mob?50:33)||(still.matches&&last))return;last=vt;
+ const t=still.matches?0:vt/1000,g=mob?38:28;
+ if(!still.matches&&vt>next){next=vt+3200;pulses.push({x:Math.random()*w,y:Math.random()*h,t:vt})}
+ pulses=pulses.filter(p=>vt-p.t<3000);x.clearRect(0,0,w,h);x.fillStyle=x.strokeStyle="#fff";x.lineWidth=.7;
  for(let y=(h%g)/2;y<h;y+=g)for(let i=(w%g)/2;i<w;i+=g){
   const wave=Math.max(0,Math.sin(i*.007+y*.01-t*.9)*Math.sin(i*.004-y*.003+t*.45));
-  let ring=0;for(const p of pulses){const age=(now-p.t)/1000,d=Math.hypot(i-p.x,y-p.y)-age*190;if(Math.abs(d)<36)ring+=(1-Math.abs(d)/36)*(1-age/3)}
+  let ring=0;for(const p of pulses){const age=(vt-p.t)/1000,d=Math.hypot(i-p.x,y-p.y)-age*190;if(Math.abs(d)<36)ring+=(1-Math.abs(d)/36)*(1-age/3)}
   const edge=Math.min(1,.25+Math.hypot((i-w/2)/(w*.5),(y-h/2)/(h*.6))*.7);
   const X=i,Y=y-wave*6;
   x.globalAlpha=Math.min(.85,(.11+wave*.45+ring*.55)*edge);
