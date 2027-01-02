@@ -484,14 +484,13 @@ body:has(.auth):before,body:has(.auth) nav{display:none!important}
 .auth .add-custom{margin:10px 0 0 auto}
 @media(prefers-reduced-motion:reduce){.auth *,.auth:before{animation:none!important;transition:none!important}}
 
-/* ===== Fundo preto animado ===== */
-body:has(.auth),.auth.auth{background:#000}
-.auth.auth:before,.auth.auth:after{content:"";position:fixed;inset:auto;width:130vmax;height:130vmax;opacity:1;mix-blend-mode:normal;pointer-events:none;z-index:-1;will-change:transform;background:radial-gradient(closest-side,rgba(255,255,255,.15),rgba(255,255,255,.105) 22%,rgba(255,255,255,.055) 45%,rgba(255,255,255,.018) 70%,transparent)}
-.auth.auth:before{left:-75vmax;bottom:-75vmax;animation:bc-drift-a 18s ease-in-out infinite alternate}
-.auth.auth:after{right:-80vmax;top:-80vmax;animation:bc-drift-b 23s ease-in-out infinite alternate}
-@keyframes bc-drift-a{50%{transform:translate(28vmax,-12vmax) scale(1.15)}100%{transform:translate(55vmax,4vmax) scale(.9)}}
-@keyframes bc-drift-b{50%{transform:translate(-18vmax,30vmax) scale(.9)}100%{transform:translate(-50vmax,14vmax) scale(1.18)}}
-@media(prefers-reduced-motion:reduce){.auth.auth:before,.auth.auth:after{animation:none}}
+/* ===== Fundo: malha de pontos ===== */
+body:has(.auth){background:#000}
+.auth.auth{background:transparent}
+.auth.auth:before,.auth.auth:after{display:none}
+#bc-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
+body:has(.auth) #bc-bg{display:block}
+body:has(.auth) #app{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -908,6 +907,27 @@ addEventListener("scroll",()=>document.body.classList.toggle("scrolled",scrollY>
 /* ===== Início ===== */
 (async()=>{if(SESSION){await enterApp()}else{const m=location.hash==="#register"?"register":"login";history.replaceState({auth:m},"",location.pathname+location.search+"#"+m);renderAuth(m,null,false)}})().catch(()=>renderAuth("login",null,false));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(false)});addEventListener("pagehide",()=>save(false));
+</script>
+<script>
+/* Malha de pontos animada das telas de login e registro */
+(()=>{const c=document.createElement("canvas");c.id="bc-bg";c.setAttribute("aria-hidden","true");document.body.prepend(c);
+const x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)");let w,h,mx=-999,my=-999,px=-999,py=-999,last=0;
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);last=0};
+addEventListener("resize",size);size();
+addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY},{passive:true});
+addEventListener("pointerdown",e=>{mx=e.clientX;my=e.clientY},{passive:true});
+addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")mx=my=-999});
+document.addEventListener("pointerleave",()=>{mx=my=-999});
+const draw=now=>{requestAnimationFrame(draw);
+ if(!document.querySelector(".auth")||now-last<33||(still.matches&&last))return;last=now;
+ const t=still.matches?0:now/1000,g=26;px+=(mx-px)*.12;py+=(my-py)*.12;x.clearRect(0,0,w,h);x.fillStyle="#fff";
+ for(let y=(h%g)/2;y<h;y+=g)for(let i=(w%g)/2;i<w;i+=g){
+  const wave=Math.max(0,Math.sin(i*.006+y*.009-t*.7)*Math.sin(i*.004-y*.003+t*.35));
+  const near=Math.max(0,1-Math.hypot(i-px,y-py)/170);
+  const edge=Math.min(1,.25+Math.hypot((i-w/2)/(w*.5),(y-h/2)/(h*.6))*.7);
+  x.globalAlpha=Math.min(.75,(.09+wave*.38)*edge+near*near*.5);
+  x.beginPath();x.arc(i,y,.9+wave*.7+near*.9,0,6.2832);x.fill()}};
+requestAnimationFrame(draw)})();
 </script>
 <script src="i18n.js"></script>
 </body>
