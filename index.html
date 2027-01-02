@@ -182,17 +182,6 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
 /* Blackcat auth */
 #app:has(.auth){max-width:none;padding:0}
 .auth{max-width:1180px;min-height:100dvh;margin:0 auto;padding:18px;display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}
-.auth-side{position:relative;overflow:hidden;border-radius:28px;padding:42px;display:flex;flex-direction:column;justify-content:flex-end;color:#111;background:radial-gradient(120% 80% at 50% 0%,#fff 0%,#e8e8ea 34%,#8f8f96 58%,#171719 86%,#050505 100%)}
-.auth-side:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 42% at 50% 8%,rgba(255,255,255,.95),transparent 70%);pointer-events:none}
-.auth-side>*{position:relative}
-.auth-brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;color:#fff;margin-bottom:18px}
-.auth-mark{width:34px;height:34px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-size:18px}
-.auth-side h2{font-size:42px;line-height:1.02;letter-spacing:-.045em;color:#fff;text-transform:none;margin:0;font-weight:700}
-.auth-side p{color:rgba(255,255,255,.72);margin:12px 0 26px;max-width:420px;font-size:16px}
-.auth-steps{display:grid;gap:10px;max-width:430px}
-.auth-step{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:16px;background:rgba(20,20,22,.72);color:#d7d7dc;backdrop-filter:blur(14px)}
-.auth-step b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#3a3a3e;color:#fff;font-size:12px;flex:none}
-.auth-step.on{background:#fff;color:#000;font-weight:650}.auth-step.on b{background:#000}
 .auth-main{display:flex;align-items:center;justify-content:center;padding:42px 34px}
 .auth-box{width:min(440px,100%)}
 .auth-box .logo{display:none}
@@ -203,15 +192,10 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
 .auth input{background:#1c1c1e!important;border:1px solid #2c2c2e;border-radius:12px;min-height:52px;padding:0 14px}
 .auth input::placeholder{color:#6e6e73}
 .auth .btn{border-radius:12px;min-height:52px}
-.auth-or{display:flex;align-items:center;gap:14px;color:#8e8e93;font-size:12px;margin:18px 0 4px}.auth-or:before,.auth-or:after{content:"";height:1px;background:#2c2c2e;flex:1}
 .auth-foot{text-align:center;color:#8e8e93;margin-top:22px}.auth-foot .link{padding:4px;color:#fff;font-weight:650}
-@media(max-width:820px){.auth{grid-template-columns:1fr;padding:12px;gap:8px}.auth-side{min-height:300px;padding:28px 24px;border-radius:24px}.auth-side h2{font-size:34px}.auth-steps{display:none}.auth-main{padding:28px 12px 42px;align-items:flex-start}}
 
 /* Blackcat auth v2 */
 .auth{max-width:none;width:100%;padding:14px;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr)}
-.auth-side{background:#050505;border:1px solid #1c1c1e}
-.auth-side:before{background:radial-gradient(520px 520px at var(--mx,50%) var(--my,18%),rgba(255,255,255,.92),rgba(210,210,218,.42) 28%,rgba(90,90,100,.18) 52%,transparent 72%);filter:blur(2px);transition:opacity .3s}
-.auth-side:after{content:"";position:absolute;inset:-30%;background:radial-gradient(38% 28% at 30% 20%,rgba(255,255,255,.5),transparent 70%),radial-gradient(34% 26% at 72% 34%,rgba(255,255,255,.28),transparent 70%);filter:blur(38px);animation:water 11s ease-in-out infinite alternate;pointer-events:none}
 @keyframes water{from{transform:translate(-3%,-2%) rotate(-2deg) scale(1)}to{transform:translate(4%,3%) rotate(3deg) scale(1.08)}}
 .auth-main{padding:42px 48px}
 .auth-box{width:min(430px,100%)}
@@ -219,15 +203,8 @@ input,select,textarea{background-color:#2c2c2e!important;border:0;border-radius:
 
 /* Blackcat auth v3 */
 @media(min-width:900px){#app:has(.auth){margin-left:0!important;max-width:none;padding:0}#app:has(.auth)>*{max-width:none}}
-.auth-side{background:#070708}
-.auth-side:before,.auth-side:after{display:none}
-.auth-side .orb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55;pointer-events:none}
-.auth-side .orb.a{width:420px;height:420px;left:-120px;top:-140px;background:#3a3a40;animation:drift1 14s ease-in-out infinite alternate}
-.auth-side .orb.b{width:300px;height:300px;right:-80px;top:34%;background:#232327;animation:drift2 18s ease-in-out infinite alternate}
-.auth-side .orb.c{width:180px;height:180px;left:38%;bottom:-70px;background:#4a4a52;opacity:.35;animation:drift1 11s ease-in-out infinite alternate-reverse}
 @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(90px,70px) scale(1.15)}}
 @keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-80px,90px) scale(.92)}}
-.auth-brand{display:none}
 body:has(.auth) nav{display:none!important}
 
 /* refino v15 */
@@ -236,7 +213,6 @@ body:has(.auth) nav{display:none!important}
 body{background:#000}
 .hello{margin:14px 0 18px;font-size:28px!important}
 .list{border:1px solid var(--line);border-radius:22px;overflow:hidden}.list .card{margin:0;border:0;border-radius:0;border-bottom:1px solid var(--line)}.list .card:last-child{border:0}
-@media(max-width:820px){.auth-side .orb,.auth-side:after{animation:none!important}.auth-side .orb{display:none}}
 @media(prefers-reduced-motion:reduce){*,#app.pg>*{animation:none!important;transition:none!important}}
 
 /* ===== Blackcat redesign Apple (v40) ===== */
@@ -345,14 +321,6 @@ kbd,.kb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);
 }
 /* Login / registro */
 .auth{padding:16px;gap:16px}
-.auth-side{border-radius:30px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(120% 90% at 18% 0%,#26262a 0%,#101012 46%,#050506 100%);padding:48px;box-shadow:0 30px 90px rgba(0,0,0,.5)}
-.auth-side .orb{filter:blur(58px);opacity:.5}
-.auth-side .orb.a{background:#48484e}.auth-side .orb.b{background:#2c2c30}.auth-side .orb.c{background:#5a5a62}
-.auth-side h2{font-size:48px;font-weight:700;letter-spacing:-.045em}
-.auth-side p{color:#aeaeb2;font-size:17px;line-height:1.45}
-.auth-step{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:18px;color:#e5e5ea;padding:16px 18px}
-.auth-step b{background:rgba(255,255,255,.14)}
-.auth-step.on{background:#f5f5f7;color:#000}
 .auth-main{padding:48px 40px}
 .auth-box{width:min(420px,100%)}
 .auth-box h1{font-size:34px;font-weight:700}
@@ -366,9 +334,6 @@ kbd,.kb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);
 .req{margin-top:6px;line-height:1.3}
 @media(max-width:820px){
  .auth{padding:12px;gap:10px}
- .auth-side{min-height:250px;padding:30px 26px;border-radius:26px}
- .auth-side h2{font-size:36px}
- .auth-side .orb{display:block;animation:drift1 14s ease-in-out infinite alternate}
  .auth-main{padding:30px 8px calc(44px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){*,#app.pg>*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -439,6 +404,38 @@ body:has(.auth):before{background:radial-gradient(760px 560px at 50% 38%,rgba(25
  .period-radios{column-gap:20px}.period-radios label{font-size:14.5px}
  .auth-legal{margin-top:54px}
 }
+
+/* ===== Blackcat auth reference exact v42 ===== */
+body:has(.auth){background:#000}
+body:has(.auth):before{display:none}
+.auth{background:radial-gradient(620px 520px at 50% 42%,#242426 0%,#151516 38%,#070707 72%,#000 100%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+.auth-main{padding:28px 18px 22px;align-items:flex-start}
+.auth-box{width:min(312px,100%);min-height:calc(100dvh - 50px);display:flex;flex-direction:column}
+.auth-box.register{width:min(392px,100%);min-height:0;display:block}
+.auth-title.login{font-size:46px;line-height:1.04;font-weight:600;letter-spacing:-.045em;margin:42px 0 34px}
+.auth-title{font-size:62px;line-height:1;font-weight:600;letter-spacing:-.045em;margin:0 0 24px}
+.auth .field{margin-top:9px}
+.auth input{min-height:48px;border-radius:12px;background:rgba(18,18,19,.88)!important;border:1px solid rgba(255,255,255,.28);padding:0 14px;font-size:15px}
+.auth input::placeholder{color:#7c7c80}
+.auth-box.register input{min-height:41px;border-radius:11px;font-size:14.5px}
+.auth .pair{gap:8px;margin-top:9px}
+.auth .pw input{padding-right:14px}
+.auth .btn{min-height:48px;border-radius:12px;margin-top:30px;font-size:16px;font-weight:650;background:#fff}
+.auth-box.register .btn{width:min(300px,100%);display:block;margin:18px auto 0;min-height:50px;border-radius:13px}
+.auth-foot{margin-top:12px;font-size:14.5px;color:#9a9aa0}
+.auth-foot .link{font-size:14.5px;color:#fff}
+.auth-legal{margin:auto auto 0;padding-top:70px;font-size:11px;line-height:1.45;color:#c7c7cc}
+.grading{margin-top:14px}.grading-title{font-size:15px;margin-bottom:6px}
+.period-radios{column-gap:34px;row-gap:1px}.period-radios label{font-size:14.5px;min-height:23px;gap:6px}
+.period-radios input{width:13px!important;height:13px;min-height:13px}
+.min-grade{margin-top:8px;font-size:15px;gap:7px}
+.min-grade input{width:96px;min-height:30px;height:30px;border-radius:2px;font-size:14px}
+.subject-box{margin-top:14px;min-height:94px;padding:12px 13px 10px;border-radius:15px;display:flex;flex-direction:column}
+.subject-box h2{font-size:14.5px;margin-bottom:10px}
+.subject-box.collapsed .subject-chips label:has(input:not(:checked)){display:none}
+.subject-chips{gap:6px}.subject-chips .chip-label{min-height:25px;padding:3px 7px;font-size:13px;background:#2b2b2d;color:#fff}
+.add-custom{margin:auto 0 0 auto;padding:5px 1px 0;font-size:13.5px}
+@media(max-width:430px){.auth-main{padding:24px 16px 20px}.auth-title{font-size:54px}.auth-title.login{font-size:43px;margin-top:34px}.auth-box{min-height:calc(100dvh - 44px)}}
 </style>
 </head>
 <body>
@@ -715,7 +712,7 @@ addEventListener("popstate",e=>{if(SESSION)return;renderAuth(e.state?.auth==="re
 function loginHtml(msg){return`<div class="auth"><main class="auth-main"><div class="auth-box"><h1 class="auth-title login"><span>Suas notas,</span><span>sem a</span><span>bagunça.</span></h1>
  <div class="card">
  <div class="field"><label class="sr-only" for="li-user">Usuário</label><input id="li-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Seu usuário"></div>
- <div class="field"><label class="sr-only" for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password" placeholder="Senha"><button type="button" data-show="li-pass" aria-label="Mostrar senha">Mostrar</button></div></div>
+ <div class="field"><label class="sr-only" for="li-pass">Senha</label><div class="pw"><input id="li-pass" type="password" autocomplete="current-password" placeholder="Senha"></div></div>
  <p class="err" id="li-err" role="alert">${esc(msg||"")}</p><button class="btn" id="li-go">Entrar</button></div>
  <p class="auth-foot">Novo aqui? <button class="link" id="li-reg">Registre-se grátis!</button></p>
  <p class="auth-legal">Você reconhece que leu e concorda com nossos <span>Termos de Serviço</span> e nossa <a href="privacidade.html">Política de Privacidade</a>.</p></div></main></div>`}
@@ -726,8 +723,8 @@ function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4
   <div class="field"><label class="sr-only" for="rg-user">Usuário</label><input id="rg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" placeholder="Crie um usuário" value="${complete?esc(cu.username||""):""}" ${complete&&cu.username?"disabled":""}><ul class="req" id="rg-user-req" style="display:none"><li id="rq-user-len">De 4 a 12 caracteres</li><li id="rq-user-chars">Só letras minúsculas e números</li><li id="rq-user-free">Usuário disponível</li></ul><p class="ferr" id="rg-user-err" role="alert"></p></div>
   <div class="field"><label class="sr-only" for="rg-school">Nome da escola</label><input id="rg-school" autocomplete="organization" placeholder="Nome da sua escola" value="${complete?esc(cu.school||""):""}"></div>
  </div>
- <div class="field"><label class="sr-only" for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password" placeholder="Senha"><button type="button" data-show="rg-pass" aria-label="Mostrar senha">Mostrar</button></div><ul class="req" id="rg-pass-req" style="display:none"><li id="rq-pass-len">Mínimo de 6 caracteres</li><li id="rq-pass-num">Precisa de um número</li><li id="rq-pass-up">Precisa de uma letra maiúscula</li></ul><p class="mut save-note">${complete?"Crie uma senha para entrar depois com seu usuário.":"Guarde sua senha: sem e-mail, não dá para recuperar."}</p></div>
- <div class="field"><label class="sr-only" for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password" placeholder="Confirmar senha"><button type="button" data-show="rg-pass2" aria-label="Mostrar senha">Mostrar</button></div><ul class="req" id="rg-pass2-req" style="display:none"><li id="rq-pass-match">As senhas são iguais</li></ul></div>
+ <div class="field"><label class="sr-only" for="rg-pass">Senha</label><div class="pw"><input id="rg-pass" type="password" autocomplete="new-password" placeholder="Senha"></div><ul class="req" id="rg-pass-req" style="display:none"><li id="rq-pass-len">Mínimo de 6 caracteres</li><li id="rq-pass-num">Precisa de um número</li><li id="rq-pass-up">Precisa de uma letra maiúscula</li></ul></div>
+ <div class="field"><label class="sr-only" for="rg-pass2">Confirmar senha</label><div class="pw"><input id="rg-pass2" type="password" autocomplete="new-password" placeholder="Confirmar senha"></div><ul class="req" id="rg-pass2-req" style="display:none"><li id="rq-pass-match">As senhas são iguais</li></ul></div>
  <input id="rg-year" type="hidden" value="${complete?esc(cu.year||""):""}">
  <fieldset class="grading" style="border:0;padding:0"><legend class="grading-title">Período de notas:</legend>
   <div class="period-radios" role="radiogroup" aria-label="Período letivo">
@@ -738,13 +735,13 @@ function registerHtml(complete){const cu=S.user||{};const per=complete&&[1,2,3,4
   </div>
   <label class="min-grade" for="rg-min"><span>Nota mín.:</span><input id="rg-min" type="number" inputmode="decimal" step="0.1" min="0" max="10" placeholder="ex.: 6" value="${complete&&cu.min!=null?cu.min:""}"></label>
  </fieldset>
- <section class="subject-box" aria-label="Suas matérias"><h2>Selecione as matérias que você tem</h2>
+ <section class="subject-box collapsed" aria-label="Suas matérias"><h2>Selecione as matérias que você tem</h2>
   <div class="subject-chips">${MATERIAS.map(m=>`<label><input type="checkbox" class="rg-subj" value="${esc(m)}" ${complete?S.subjects.some(s=>s.name===m)?"checked":"":defaults.includes(m)?"checked":""}><span class="chip-label"><span>${esc(m)}</span><i aria-hidden="true">×</i></span></label>`).join("")}<span id="rg-customs" style="display:contents"></span></div>
   <button class="add-custom" id="rg-add-custom" type="button">+ Adicionar personalizada</button>
   <div class="custom-row" id="rg-custom-row"><label class="sr-only" for="rg-custom">Outra matéria</label><input id="rg-custom" placeholder="Nome da matéria"><button class="btn" id="rg-add" type="button">Adicionar</button></div>
  </section>
  <p class="err" id="rg-err" role="alert"></p><button class="btn" id="rg-go">Criar minha conta!</button></div>
- ${complete?`<p class="auth-foot"><button class="link" id="rg-back">Sair</button></p>`:`<p class="auth-foot">Já tem conta? <button class="link" id="rg-back">Entrar</button></p>`}</div></main></div>`}
+ ${complete?`<p class="auth-foot"><button class="link" id="rg-back">Sair</button></p>`:``}</div></main></div>`}
 function completeHtml(){return registerHtml(true).replace(">Registrar<",">Complete seu cadastro<").replace('id="rg-go">Criar minha conta!','id="rg-go">Salvar e entrar')}
 function wireShow(scope){scope.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.show);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Mostrar":"Ocultar"})}
 function wireLogin(){wireShow(document);
@@ -775,12 +772,12 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user"),rg
  const drawCustoms=()=>{$("#rg-customs").innerHTML=customs.map((c,i)=>`<span class="custom-chip"><span>${esc(c)}</span><button type="button" data-rm="${i}" aria-label="Remover ${esc(c)}">×</button></span>`).join("");
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{customs.splice(+b.dataset.rm,1);drawCustoms()})};
  drawCustoms();
- $("#rg-add-custom").onclick=()=>{const row=$("#rg-custom-row");row.classList.toggle("open");if(row.classList.contains("open"))$("#rg-custom").focus()};
+ $("#rg-add-custom").onclick=()=>{const row=$("#rg-custom-row");row.classList.toggle("open");document.querySelector(".subject-box").classList.remove("collapsed");if(row.classList.contains("open"))$("#rg-custom").focus()};
  const addCustom=()=>{const v=$("#rg-custom").value.trim();if(!v)return;
   if(!customs.some(c=>c.toLowerCase()===v.toLowerCase()))customs.push(v);$("#rg-custom").value="";drawCustoms()};
  $("#rg-add").onclick=addCustom;
  $("#rg-custom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCustom()}});
- $("#rg-back").onclick=()=>complete?logout():history.back();
+ const rb=$("#rg-back");if(rb)rb.onclick=()=>complete?logout():history.back();
  $("#rg-go").onclick=async()=>{const err=$("#rg-err"),btn=$("#rg-go");
   const name=$("#rg-name").value.trim().split(/\s+/)[0],username=$("#rg-user").value.trim(),email=emailFor(username),pass=$("#rg-pass").value,pass2=$("#rg-pass2").value;
   const school=$("#rg-school").value.trim(),year=$("#rg-year").value.trim(),per=+$('input[name="rg-periods"]:checked').value,min=num($("#rg-min").value);
