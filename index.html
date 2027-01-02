@@ -358,7 +358,7 @@ function home(){const u=S.user,pend=S.tasks.filter(t=>t.status!=="done"),dn=S.ta
  const ag=[...S.events.filter(e=>e.date===td).map(e=>({t:e.time||"",n:e.title,s:e.type})),...pend.filter(t=>t.due===td).map(t=>({t:"",n:t.title,s:"Prazo"}))].sort((a,b)=>a.t.localeCompare(b.t));
  const up=pend.filter(t=>t.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
  return`<div class="row"><div class="mut">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}<div id="syn" style="font-size:12px;margin-top:2px">${synTxt()}</div></div><button class="ic" onclick="go('settings')" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button></div>
- <h1 style="margin-top:10px">${greet()}, ${esc(u.name)}.</h1><p class="sub">${quotes[new Date().getDate()%quotes.length]}</p>
+ <h1 style="margin-top:10px">${greet()}${u.name?", "+esc(u.name):""}.</h1><p class="sub">${quotes[new Date().getDate()%quotes.length]}</p>
  <div class="quick" style="margin-top:18px"><button class="btn s" onclick="quickAdd()">+ Adicionar</button><button class="btn s g" onclick="pickView()">Ver: ${vlab()} ▾</button><button class="btn s g" onclick="taskForm()">Tarefa</button></div>
  <h2>Resumo</h2><div class="grid"><div class="card"><div class="mut">Média · ${vlab()}</div><div class="big">${fmt(gAvg(vq()))}</div></div><div class="card"><div class="mut">Tarefas</div><div class="big">${pend.length}<span class="mut"> pendentes</span></div><div class="mut">${dn} concluídas</div></div></div>
  ${vq()?"":`<h2>${periodName()[0].toUpperCase()+periodName().slice(1)}s</h2><div class="${periods()===4?"grid":"grid3"}">${periodList().map(q=>`<div class="card"><div class="mut">${q}º ${periodName().slice(0,3)}</div><div class="big sm">${fmt(gAvg(q))}</div></div>`).join("")}</div>`}
@@ -416,7 +416,7 @@ const stateKey=()=>SESSION?.user?.id?"state:"+SESSION.user.id:"state";
 const syncOn=()=>!!(CFG.url&&CFG.key&&SESSION?.access_token);
 let syncSt="wait",stT=null,syncing=false;
 const synTxt=()=>({none:"Salvo só neste aparelho",wait:"Sincronizando…",ok:"Sincronizado",off:"Sem conexão: "+S.q.length+" alteração(ões) aguardando"}[syncSt]||"");
-function setSync(x){syncSt=x;document.querySelectorAll("#syn,.sync-t").forEach(e=>e.textContent=synTxt())}
+function setSync(x){syncSt=x;const t=synTxt();document.querySelectorAll("#syn,.sync-t").forEach(e=>{if(e.textContent!==t&&e.dataset.pt!==t){e.dataset.pt=t;e.textContent=t}})}
 const hOf=o=>{const{_u,_h,...r}=o;return JSON.stringify(r)};
 const kid=k=>{const i=k.indexOf(":");return[k.slice(0,i),k.slice(i+1)]};
 function keysNow(){const k=[];KINDS.forEach(kind=>S[kind].forEach(i=>k.push(kind+":"+i.id)));return k}
@@ -427,8 +427,8 @@ function touch(){const now=Date.now(),mark=k=>{if(!S.q.includes(k))S.q.push(k)};
  S.known.forEach(k=>{if(!cur.has(k)){const[kind,id]=kid(k);S.del=S.del.filter(d=>!(d.k===kind&&d.id===id));S.del.push({k:kind,id,t:now});mark(k)}});
  S.known=[...cur]}
 function saveSession(s){SESSION=s;if(s)localStorage.setItem("studyos-session",JSON.stringify(s));else localStorage.removeItem("studyos-session")}
-async function authFetch(path,body,token){let r;try{r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1"+path,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+(token||CFG.key),"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){throw new Error("Sem internet. Confira sua conexão e tente de novo.")}
- const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(authErr(d,r.status));return d}
+async function authFetch(path,body,token){let r;try{r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1"+path,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+(token||CFG.key),"Content-Type":"application/json"},body:JSON.stringify(body||{})})}catch(e){const x=new Error("Sem internet. Confira sua conexão e tente de novo.");x.net=true;throw x}
+ const d=await r.json().catch(()=>({}));if(!r.ok){const x=new Error(authErr(d,r.status));x.status=r.status;x.code=d.error_code||d.error||"";throw x}return d}
 function authErr(d,st){const m=(d.msg||d.message||d.error_description||d.error||"")+"";
  if(/invalid login|invalid credentials/i.test(m))return"Usuário ou senha incorretos.";
  if(/already registered|already exists|user already/i.test(m))return"Esse e-mail já tem conta. Toque em Entrar.";
@@ -439,13 +439,28 @@ function authErr(d,st){const m=(d.msg||d.message||d.error_description||d.error||
  if(st===400)return"Confira os dados e tente de novo.";
  return m||"Algo deu errado. Tente de novo."}
 function sessionFrom(d){if(!d?.access_token)return null;return{access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(d.expires_in||3600)*1000,user:{id:d.user?.id,email:d.user?.email}}}
+let sessionDead=false;
+const authDead=e=>!!e&&!e.net&&(e.status===400||e.status===401||e.status===403);
 async function refreshSession(){if(!SESSION?.refresh_token)return false;
- try{const d=await authFetch("/token?grant_type=refresh_token",{refresh_token:SESSION.refresh_token});const s=sessionFrom(d);if(!s)return false;saveSession(s);return true}catch(e){return false}}
-async function ensureFresh(){if(SESSION&&SESSION.expires_at-Date.now()<60000&&navigator.onLine)await refreshSession()}
-async function rpc(fn,body){await ensureFresh();
+ try{const d=await authFetch("/token?grant_type=refresh_token",{refresh_token:SESSION.refresh_token});const s=sessionFrom(d);if(!s)return false;saveSession(s);return true}
+ catch(e){if(authDead(e))await killSession();return false}}
+async function ensureFresh(){if(SESSION&&SESSION.expires_at-Date.now()<60000&&navigator.onLine)await refreshSession();return !!SESSION}
+async function killSession(){if(sessionDead)return;sessionDead=true;const key=stateKey();
+ saveSession(null);S=blank();view={p:"home"};
+ try{await DB.del(key)}catch(e){}
+ history.replaceState({auth:"login"},"",location.pathname+location.search+"#login");
+ renderAuth("login","Sua sessão expirou. Entre de novo.",false)}
+async function validateSession(){if(!SESSION||!navigator.onLine)return !!SESSION;
+ await ensureFresh();if(!SESSION)return false;
+ try{const r=await fetch(CFG.url.replace(/\/$/,"")+"/auth/v1/user",{headers:{apikey:CFG.key,Authorization:"Bearer "+SESSION.access_token}});
+  if(r.ok)return true;
+  if(r.status===401||r.status===403){if(await refreshSession())return true;await killSession();return false}
+  return true}catch(e){return true}}
+async function rpc(fn,body){await ensureFresh();if(!SESSION){const x=new Error(401);x.status=401;throw x}
  const call=()=>fetch(CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+SESSION.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});
- let r=await call();if(r.status===401&&await refreshSession())r=await call();
- if(!r.ok)throw new Error(r.status);return r.json()}
+ let r;try{r=await call()}catch(e){const x=new Error("Sem internet. Confira sua conexão e tente de novo.");x.net=true;throw x}
+ if(r.status===401){if(await refreshSession())r=await call();else{await killSession();const x=new Error(401);x.status=401;throw x}}
+ if(!r.ok){const x=new Error(r.status);x.status=r.status;throw x}return r.json()}
 function applyRemote(list){let ch=false;
  list.forEach(r=>{
   if(r.kind==="user"){if(r.data&&r.updated_at>(S.user?._u||0)){S.user={...r.data,_u:r.updated_at};S.user._h=hOf(S.user);S.q=S.q.filter(k=>k!=="user:me");ch=true}return}
@@ -525,7 +540,7 @@ function wireLogin(){wireShow(document);
   if(!email||!pass){err.textContent="Digite usuário ou e-mail e senha.";return}
   btn.disabled=true;btn.textContent="Entrando…";
   try{if(!email.includes("@")){const r=await fetch(CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/resolve_username",{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify({p_username:email})});const em=await r.json().catch(()=>null);if(!em)throw new Error("Usuário ou senha incorretos.");email=em}
-   const d=await authFetch("/token?grant_type=password",{email,password:pass});saveSession(sessionFrom(d));await enterApp()}
+   const d=await authFetch("/token?grant_type=password",{email,password:pass});saveSession(sessionFrom(d));sessionDead=false;await enterApp()}
   catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Entrar"}};
  $("#li-go").onclick=go;
  $("#li-pass").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
@@ -556,7 +571,7 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user");if
     let s=sessionFrom(d);
     if(!s){try{d=await authFetch("/token?grant_type=password",{email,password:pass});s=sessionFrom(d)}catch(e){}}
     if(!s){renderAuth("login","Conta criada. Confirme seu e-mail e depois entre.");return}
-    saveSession(s)}
+    saveSession(s);sessionDead=false}
    try{await rpc("claim_username",{p_username:username})}
    catch(e){if(!complete){try{await authFetch("/logout",{},SESSION.access_token)}catch(_){} saveSession(null)}
     err.textContent="Esse usuário já está em uso. Escolha outro.";btn.disabled=false;btn.textContent=complete?"Salvar e entrar":"Criar conta";return}
@@ -568,12 +583,13 @@ function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user");if
    view={p:"home"};history.replaceState({auth:"login"},"",location.pathname+location.search);
    await DB.set(S,stateKey());save();render();sync()}
   catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent=complete?"Salvar e entrar":"Criar conta"}}}
-async function enterApp(){await ensureFresh();
+async function enterApp(){sessionDead=false;
+ if(!(await validateSession()))return;
  const d=await DB.get(stateKey()).catch(()=>null);
  S=d&&d.v===4?{...blank(),...d}:blank();view={p:"home"};
  if(S.user)render();else{$("#nav").innerHTML="";$("#app").innerHTML=`<div class="auth"><div class="logo">●</div><h1>Blackcat</h1><p class="sub">Carregando seus dados…</p></div>`}
- await sync();
- let uname=null;try{uname=await rpc("my_username",{})}catch(e){}
+ await sync();if(!SESSION)return;
+ let uname=null;try{uname=await rpc("my_username",{})}catch(e){if(!SESSION)return}
  if(S.user&&uname&&S.user.username!==uname){S.user.username=uname;save(false)}
  const profOk=S.user&&S.user.complete&&S.user.username&&S.user.name&&S.user.school&&S.subjects.length;
  if(!profOk){if(!S.user)S=seed({name:"",school:"",year:"",min:6,periods:3},[]);
