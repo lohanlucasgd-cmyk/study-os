@@ -996,9 +996,13 @@ function wireLogin(){wireShow(document);
 function wireRegister(complete){wireShow(document);const rgUser=$("#rg-user"),rgPass=$("#rg-pass"),rgPass2=$("#rg-pass2");
  let userFree=null,userCheckSeq=0,userTimer=null;
  const setReq=(id,ok)=>{const el=document.getElementById(id);if(el)el.classList.toggle("ok",!!ok)};
- const updUser=()=>{const v=rgUser.value;const ur=$("#rg-user-req");if(ur)ur.style.display=v.length?"":"none";setReq("rq-user-len",v.length>=4&&v.length<=12);setReq("rq-user-chars",v.length>0&&/^[a-z0-9]+$/.test(v));setReq("rq-user-free",rgUser.disabled||userFree===true);
-  const ue=$("#rg-user-err");if(ue)ue.textContent=userFree===false?"Esse usuário já está em uso. Escolha outro.":""};
- const updPass=()=>{const v=rgPass.value;const pr=$("#rg-pass-req");if(pr)pr.style.display=v.length?"":"none";const p2=$("#rg-pass2-req");if(p2)p2.style.display=rgPass2.value.length?"":"none";setReq("rq-pass-len",v.length>=6);setReq("rq-pass-num",/[0-9]/.test(v));setReq("rq-pass-up",/[A-Z]/.test(v));setReq("rq-pass-match",v.length>0&&v===rgPass2.value)};
+ const reqFocus={user:false,pass:false,pass2:false};
+ const updUser=()=>{const v=rgUser.value;const ur=$("#rg-user-req");if(ur)ur.style.display=reqFocus.user&&v.length?"":"none";setReq("rq-user-len",v.length>=4&&v.length<=12);setReq("rq-user-chars",v.length>0&&/^[a-z0-9]+$/.test(v));setReq("rq-user-free",rgUser.disabled||userFree===true);
+  const ue=$("#rg-user-err");if(ue)ue.textContent=reqFocus.user&&userFree===false?"Esse usuário já está em uso. Escolha outro.":""};
+ const updPass=()=>{const v=rgPass.value;const pr=$("#rg-pass-req");if(pr)pr.style.display=reqFocus.pass&&v.length?"":"none";const p2=$("#rg-pass2-req");if(p2)p2.style.display=reqFocus.pass2&&rgPass2.value.length?"":"none";setReq("rq-pass-len",v.length>=6);setReq("rq-pass-num",/[0-9]/.test(v));setReq("rq-pass-up",/[A-Z]/.test(v));setReq("rq-pass-match",v.length>0&&v===rgPass2.value)};
+ [[rgUser,"user",updUser],[rgPass,"pass",updPass],[rgPass2,"pass2",updPass]].forEach(([el,k,fn])=>{let hideTimer=null;
+  el.addEventListener("focus",()=>{clearTimeout(hideTimer);reqFocus[k]=true;fn()});
+  el.addEventListener("blur",()=>{clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(document.activeElement!==el){reqFocus[k]=false;fn()}},180)})});
  const checkUser=()=>{if(rgUser.disabled)return;const v=rgUser.value,seq=++userCheckSeq;clearTimeout(userTimer);
   if(!/^[a-z0-9]{4,12}$/.test(v)){userFree=null;updUser();return}
   userTimer=setTimeout(async()=>{try{const r=await fetch(CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/resolve_username",{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify({p_username:v})});
